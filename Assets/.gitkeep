@@ -1,0 +1,12 @@
+# Assets Folder
+
+This folder contains application assets including:
+- App icons
+- Images
+- Splash screens
+
+## Required Assets
+
+For production builds, ensure these files exist:
+- `app.ico` - Application icon
+- `chiefpilot-banner.png` - README banner image

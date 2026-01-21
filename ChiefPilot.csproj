@@ -1,0 +1,107 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.22621.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>ChiefPilot</RootNamespace>
+    <AssemblyName>ChiefPilot</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    
+    <!-- Force x64 platform for Ryzen 7 5700G -->
+    <Platforms>x64</Platforms>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PlatformTarget>x64</PlatformTarget>
+    
+    <!-- Unpackaged deployment - disable all MSIX/PRI packaging -->
+    <AppxPackage>false</AppxPackage>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
+    <AppxAutoIncrementPackageRevision>false</AppxAutoIncrementPackageRevision>
+    <AppxBundle>Never</AppxBundle>
+    <DisableMsixProjectCapabilityAddedByProject>true</DisableMsixProjectCapabilityAddedByProject>
+    
+    <!-- Disable PRI resource generation (fixes build tools missing ExpandPriContent task) -->
+    <EnablePriGeneration>false</EnablePriGeneration>
+    <IncludePackageReferencesDuringMarkupCompilation>false</IncludePackageReferencesDuringMarkupCompilation>
+    
+    <!-- Additional MrtCore/PRI disable flags for CLI builds -->
+    <EnableDefaultPriItems>false</EnableDefaultPriItems>
+    <GeneratePriConfigXmlFile>false</GeneratePriConfigXmlFile>
+    <GeneratePriFile>false</GeneratePriFile>
+    <_SkipExpandPriContent>true</_SkipExpandPriContent>
+    
+    <!-- Allow unsafe code for P/Invoke (Job Objects) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    
+    <!-- App Identity -->
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>ChiefPilot</Product>
+    <Company>amzmihon</Company>
+    <Authors>amzmihon</Authors>
+    <Description>Local AI Assistant powered by BitNet b1.58 2B4T</Description>
+    <Version>1.0.0</Version>
+    
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- PORTABLE DEPLOYMENT SETTINGS (Phase 4) -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <!-- Self-contained: Include .NET Runtime (no install required) -->
+    <SelfContained>true</SelfContained>
+    
+    <!-- Disable ReadyToRun for compatibility -->
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Latest stable Windows App SDK -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250108002" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1" />
+    <!-- System monitoring -->
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="9.0.0" />
+    <PackageReference Include="System.Management" Version="9.0.0" />
+  </ItemGroup>
+
+  <!-- Copy Engine folder to output (maintains path for unpackaged builds) -->
+  <ItemGroup>
+    <!-- Core engine executables and DLLs -->
+    <Content Include="Engine\llama-server.exe">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Engine\llama-server.exe</Link>
+    </Content>
+    <Content Include="Engine\llama.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Engine\llama.dll</Link>
+    </Content>
+    <Content Include="Engine\ggml.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Engine\ggml.dll</Link>
+    </Content>
+    
+    <!-- BitNet model file (the actual AI brain) -->
+    <Content Include="Engine\BitNet\models\**\*.gguf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Engine\BitNet\models\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Page Remove="Pages\SettingsPageNew.xaml" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="bin\Publish\ChiefPilot-Portable\README.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Pages\SettingsPageNew.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </None>
+  </ItemGroup>
+
+  <!-- Override the ExpandPriContent target to prevent MrtCore.PriGen.targets error -->
+  <Target Name="ExpandPriContent" BeforeTargets="GeneratePriConfigXmlFile" />
+  <Target Name="_GeneratePriConfigXmlFile" BeforeTargets="GeneratePriFile" />
+  <Target Name="_GeneratePriFile" BeforeTargets="_CreatePriConfigXmlInputItems" />
+
+</Project>

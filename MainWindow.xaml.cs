@@ -1,0 +1,147 @@
+using Microsoft.UI;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using ChiefPilot.Pages;
+using ChiefPilot.Services;
+using Windows.UI;
+using WinRT.Interop;
+
+namespace ChiefPilot;
+
+/// <summary>
+/// Main Window with Mica backdrop and NavigationView shell
+/// </summary>
+public sealed partial class MainWindow : Window
+{
+    public static MainWindow? Instance { get; private set; }
+
+    public MainWindow()
+    {
+        Instance = this;
+        this.InitializeComponent();
+        
+        // Set window size
+        var hWnd = WindowNative.GetWindowHandle(this);
+        var windowId = Win32Interop.GetWindowIdFromWindow(hWnd);
+        var appWindow = AppWindow.GetFromWindowId(windowId);
+        appWindow.Resize(new Windows.Graphics.SizeInt32(1400, 900));
+        
+        // Setup Mica backdrop (simplified approach)
+        TrySetMicaBackdrop();
+        
+        // Setup custom title bar
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+        
+        // Apply saved theme
+        ApplySavedTheme();
+        
+        // Initialize server health check
+        _ = CheckServerHealthAsync();
+    }
+
+    private bool TrySetMicaBackdrop()
+    {
+        // Use the simpler SystemBackdrop property for WinUI 3 1.3+
+        if (Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported())
+        {
+            this.SystemBackdrop = new MicaBackdrop() { Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt };
+            return true;
+        }
+        
+        // Fallback to default
+        return false;
+    }
+
+    private void ApplySavedTheme()
+    {
+        var theme = App.SettingsService?.Theme ?? "Default";
+        SetTheme(theme);
+    }
+
+    public void SetTheme(string theme)
+    {
+        if (Content is FrameworkElement rootElement)
+        {
+            rootElement.RequestedTheme = theme switch
+            {
+                "Light" => ElementTheme.Light,
+                "Dark" => ElementTheme.Dark,
+                _ => ElementTheme.Default
+            };
+        }
+    }
+
+    private void NavView_Loaded(object sender, RoutedEventArgs e)
+    {
+        // Navigate to Chat page by default
+        NavView.SelectedItem = NavView.MenuItems[0];
+        ContentFrame.Navigate(typeof(ChatPage));
+    }
+
+    private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        if (args.IsSettingsSelected)
+        {
+            ContentFrame.Navigate(typeof(SettingsPage));
+            return;
+        }
+
+        if (args.SelectedItemContainer is NavigationViewItem item)
+        {
+            var tag = item.Tag?.ToString();
+            switch (tag)
+            {
+                case "chat":
+                    ContentFrame.Navigate(typeof(ChatPage));
+                    break;
+                case "history":
+                    ContentFrame.Navigate(typeof(HistoryPage));
+                    break;
+                case "server":
+                    // Show server info flyout or navigate
+                    break;
+            }
+        }
+    }
+
+    private async Task CheckServerHealthAsync()
+    {
+        while (true)
+        {
+            try
+            {
+                var isConnected = await App.BitNetService.CheckServerHealthAsync();
+                UpdateConnectionStatus(isConnected);
+            }
+            catch { }
+            
+            await Task.Delay(5000); // Check every 5 seconds
+        }
+    }
+
+    private void UpdateConnectionStatus(bool isConnected)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (isConnected)
+            {
+                StatusIndicator.Fill = new SolidColorBrush(Color.FromArgb(255, 166, 227, 161)); // Green
+                StatusText.Text = "Connected";
+            }
+            else
+            {
+                StatusIndicator.Fill = new SolidColorBrush(Color.FromArgb(255, 243, 139, 168)); // Red
+                StatusText.Text = "Disconnected";
+            }
+        });
+    }
+
+    public void NavigateToSettings()
+    {
+        NavView.SelectedItem = NavView.SettingsItem;
+        ContentFrame.Navigate(typeof(SettingsPage));
+    }
+}

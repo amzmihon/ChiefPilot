@@ -1,0 +1,6 @@
+<Project>
+  <!-- 
+    This file is intentionally minimal.
+    Using Visual Studio Community 2026's MSBuild with full UWP tooling.
+  -->
+</Project>
