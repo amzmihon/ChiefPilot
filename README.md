@@ -112,16 +112,48 @@
 
 ## ??? Installation
 
-### Quick Start (Portable)
+> ?? **For detailed step-by-step instructions, see [QUICKSTART.md](QUICKSTART.md)**
 
-1. **Download** the latest release from [Releases](https://github.com/amzmihon/ChiefPilot/releases)
-2. **Extract** the ZIP file to any folder
-3. **Run** `ChiefPilot.exe`
+### Quick Start (3 Steps)
 
-That's it! The app will automatically:
-- Start the BitNet inference server on port 9999
-- Load the AI model
-- Connect and show "Connected" status
+#### Step 1: Download ChiefPilot
+Download the latest release from [Releases](https://github.com/amzmihon/ChiefPilot/releases) and extract it.
+
+#### Step 2: Download the AI Model ?? REQUIRED
+
+The BitNet model (~1.1 GB) is **required** but not included in the repository.
+
+?? **[Download ggml-model-i2_s.gguf from Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/blob/main/ggml-model-i2_s.gguf)**
+
+**Direct download:**
+```
+https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf
+```
+
+#### Step 3: Place the Model File
+
+Put the downloaded `ggml-model-i2_s.gguf` file here:
+
+```
+ChiefPilot/
+??? Engine/
+    ??? BitNet/
+        ??? models/
+            ??? bitnet-b1.58-2B-4T-gguf/
+                ??? ggml-model-i2_s.gguf  ? PUT IT HERE!
+```
+
+**PowerShell command:**
+```powershell
+mkdir -Force "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf"
+move ggml-model-i2_s.gguf "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf\"
+```
+
+#### Step 4: Run!
+
+Double-click `ChiefPilot.exe` - that's it! ??
+
+The app will automatically start the AI server and connect.
 
 ### System Requirements
 
@@ -139,6 +171,8 @@ That's it! The app will automatically:
 # Clone the repository
 git clone https://github.com/amzmihon/ChiefPilot.git
 cd ChiefPilot
+
+# Download the model (see Step 2 above)
 
 # Restore packages
 dotnet restore

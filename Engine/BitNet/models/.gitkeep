@@ -1,0 +1,81 @@
+# ?? BitNet Models Folder
+
+## ?? IMPORTANT: Download Required!
+
+The AI model file is **required** but not included in this repository due to its large size (~1.1 GB).
+
+---
+
+## ?? Download the Model
+
+### Option 1: Direct Download (Recommended)
+
+?? **[Click here to download ggml-model-i2_s.gguf](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf)**
+
+Or copy this URL to your browser:
+```
+https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf
+```
+
+### Option 2: Using Command Line
+
+```powershell
+# PowerShell / Windows Terminal
+curl -L -o ggml-model-i2_s.gguf "https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf"
+```
+
+### Option 3: Using Hugging Face CLI
+
+```bash
+pip install huggingface_hub
+huggingface-cli download microsoft/bitnet-b1.58-2B-4T-gguf ggml-model-i2_s.gguf --local-dir .
+```
+
+---
+
+## ?? Where to Place the File
+
+After downloading, place the file in this exact structure:
+
+```
+Engine/
+??? BitNet/
+    ??? models/
+        ??? bitnet-b1.58-2B-4T-gguf/    ? Create this folder
+            ??? ggml-model-i2_s.gguf    ? Put the file here!
+```
+
+### Quick Setup Command:
+
+```powershell
+# Run from the ChiefPilot root folder
+mkdir -Force "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf"
+move ggml-model-i2_s.gguf "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf\"
+```
+
+---
+
+## ? Verify Installation
+
+After placing the file, you should have:
+
+```
+Engine/BitNet/models/bitnet-b1.58-2B-4T-gguf/ggml-model-i2_s.gguf (1.13 GB)
+```
+
+Run this command to verify:
+```powershell
+dir "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf\*.gguf"
+```
+
+---
+
+## ?? Links
+
+- **Model Page**: https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf
+- **Microsoft BitNet**: https://github.com/microsoft/BitNet
+- **About BitNet b1.58**: Revolutionary 1-bit quantization technology by Microsoft
+
+---
+
+**Note:** Model files (*.gguf) are excluded from Git via .gitignore to keep the repository size manageable.
