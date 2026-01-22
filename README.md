@@ -2,18 +2,18 @@
   <img src="Assets/chiefpilot-banner.png" alt="ChiefPilot Banner" width="800"/>
 </p>
 
-<h1 align="center">?? ChiefPilot</h1>
+<h1 align="center">ChiefPilot</h1>
 
 <p align="center">
   <strong>Your Local AI Assistant Powered by BitNet b1.58 2B4T</strong>
 </p>
 
 <p align="center">
-  <a href="#-quick-download">Download</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-installation">Installation</a> •
-  <a href="#-screenshots">Screenshots</a> •
-  <a href="#-architecture">Architecture</a> •
+  <a href="#-quick-download">Download</a> &bull;
+  <a href="#-features">Features</a> &bull;
+  <a href="#-installation">Installation</a> &bull;
+  <a href="#-screenshots">Screenshots</a> &bull;
+  <a href="#-architecture">Architecture</a> &bull;
   <a href="#-credits">Credits</a>
 </p>
 
@@ -27,30 +27,30 @@
 
 ---
 
-## ?? Quick Download
+## Quick Download
 
-> **?? Just download, extract, and run - No installation required!**
+> **Just download, extract, and run - No installation required!**
 
 | Download | Description |
 |----------|-------------|
-| [**?? ChiefPilot Portable (OneDrive)**](https://1drv.ms/u/c/b9ad3fcc2084c860/IQAIz-cPYhcHTrIhyWGepxGtAVr4NIGIxwhdqR__gZ4sxaU?e=mpl2qT) | **Recommended** - Ready-to-run portable package with all dependencies |
+| [**ChiefPilot Portable (OneDrive)**](https://1drv.ms/u/c/b9ad3fcc2084c860/IQAIz-cPYhcHTrIhyWGepxGtAVr4NIGIxwhdqR__gZ4sxaU?e=mpl2qT) | **Recommended** - Ready-to-run portable package with all dependencies |
 | [GitHub Releases](https://github.com/amzmihon/ChiefPilot/releases) | Source code and release notes |
 
 ### What's Included in Portable Package
-- ? ChiefPilot application
-- ? .NET 9 Runtime (bundled)
-- ? Windows App SDK (bundled)
-- ? All VC++ Runtime DLLs (bundled)
-- ? BitNet AI Engine (llama-server)
-- ?? AI Model - Download separately (~1.1 GB) - See [Installation](#-installation)
+- [x] ChiefPilot application
+- [x] .NET 9 Runtime (bundled)
+- [x] Windows App SDK (bundled)
+- [x] All VC++ Runtime DLLs (bundled)
+- [x] BitNet AI Engine (llama-server)
+- [ ] AI Model - Download separately (~1.1 GB) - See [Installation](#-installation)
 
 ---
 
-## ?? Overview
+## Overview
 
 **ChiefPilot** is a professional-grade, privacy-first AI assistant that runs entirely on your local machine. Built with modern Windows 11 UI (WinUI 3 with Mica Alt backdrop) and powered by Microsoft's revolutionary **BitNet b1.58 2B4T** 1-bit quantization technology, it delivers impressive AI capabilities without requiring a GPU or internet connection.
 
-> ?? **Vibe Coded with GitHub Copilot** - This entire application was developed through collaborative AI-assisted programming with GitHub Copilot, showcasing the future of human-AI development workflows.
+> **Vibe Coded with GitHub Copilot** - This entire application was developed through collaborative AI-assisted programming with GitHub Copilot, showcasing the future of human-AI development workflows.
 
 <p align="center">
   <img src="media/how%20to%20start%20the%20ChiefPilot.png" alt="ChiefPilot Main Interface" width="700"/>
@@ -60,14 +60,14 @@
 
 ---
 
-## ?? Screenshots
+## Screenshots
 
 ### Main Chat Interface
 <p align="center">
   <img src="media/how%20to%20start%20the%20ChiefPilot.png" alt="Chat Interface" width="700"/>
 </p>
 
-### Settings & Configuration
+### Settings and Configuration
 <p align="center">
   <img src="media/Features%20settings-1.png" alt="Settings Page 1" width="400"/>
   <img src="media/Features%20settings-2.png" alt="Settings Page 2" width="400"/>
@@ -83,7 +83,7 @@
   <img src="media/Features%20settings-6.png" alt="Settings Page 6" width="400"/>
 </p>
 
-### File & Photo Upload Options
+### File and Photo Upload Options
 <p align="center">
   <img src="media/photos%20and%20files%20add%20options.png" alt="Upload Options" width="500"/>
 </p>
@@ -102,15 +102,15 @@
 
 ---
 
-## ? Features
+## Features
 
-### ??? Modern Windows 11 UI
+### Modern Windows 11 UI
 - **Mica Alt Backdrop** - Beautiful translucent window effects
 - **Fluent Design System** - Native Windows 11 look and feel
 - **Dark/Light/System Theme** - Automatic theme switching
 - **Responsive Navigation** - Intuitive NavigationView with Chat, History, and Settings
 
-### ?? Advanced AI Capabilities
+### Advanced AI Capabilities
 
 #### Sampling Parameters
 | Parameter | Description | Range |
@@ -125,7 +125,7 @@
 #### Mirostat Adaptive Sampling
 - **Mirostat 1** - Original algorithm
 - **Mirostat 2** - Improved version with better stability
-- **Tau & Eta** - Fine-tune perplexity targets
+- **Tau and Eta** - Fine-tune perplexity targets
 
 #### Repetition Control
 - Repeat Penalty (1.0 - 2.0)
@@ -133,7 +133,7 @@
 - Presence Penalty
 - Penalize Newlines option
 
-### ? Performance Optimization
+### Performance Optimization
 
 #### CPU Thread Management
 - **Auto-detection** of CPU cores
@@ -147,7 +147,7 @@
 - RAM utilization
 - GPU/iGPU monitoring (where available)
 
-### ?? Security Features
+### Security Features
 
 | Feature | Description |
 |---------|-------------|
@@ -156,21 +156,21 @@
 | **Local Processing** | All data stays on your machine |
 | **No Telemetry** | Zero data collection |
 
-### ?? Voice & Language
+### Voice and Language
 
 - **Speech-to-Text (STT)** - Voice input support
 - **Text-to-Speech (TTS)** - AI responds with natural voice
 - **Voice Activation** - Wake word detection
 - **Multi-language Support** - Configurable language settings
 
-### ?? Advanced Input Features
+### Advanced Input Features
 
 - **Image Upload** - Vision analysis capabilities
 - **File Upload** - Document context support
 - **Terminal Access** - Execute commands (use carefully)
 - **Screen Access** - View and control apps (use carefully)
 
-### ?? Portable Deployment
+### Portable Deployment
 
 - **Self-contained** - .NET 9 runtime included
 - **Zero installation** - Just extract and run
@@ -179,9 +179,9 @@
 
 ---
 
-## ??? Installation
+## Installation
 
-> ?? **For detailed step-by-step instructions, see [QUICKSTART.md](QUICKSTART.md)**
+> For detailed step-by-step instructions, see [QUICKSTART.md](QUICKSTART.md)
 
 ### Option 1: Download Portable Package (Recommended)
 
@@ -207,11 +207,11 @@ dotnet build -c Debug -p:Platform=x64
 dotnet run
 ```
 
-### ?? Download the AI Model (REQUIRED)
+### Download the AI Model (REQUIRED)
 
 The BitNet model (~1.1 GB) is **required** but not included due to size.
 
-?? **[Download ggml-model-i2_s.gguf from Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/blob/main/ggml-model-i2_s.gguf)**
+**[Download ggml-model-i2_s.gguf from Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/blob/main/ggml-model-i2_s.gguf)**
 
 **Direct download link:**
 ```
@@ -221,12 +221,12 @@ https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model
 **Place the model file here:**
 ```
 ChiefPilot-Portable/
-??? app/
-    ??? Engine/
-        ??? BitNet/
-            ??? models/
-                ??? bitnet-b1.58-2B-4T-gguf/
-                    ??? ggml-model-i2_s.gguf  ? PUT IT HERE!
+  app/
+    Engine/
+      BitNet/
+        models/
+          bitnet-b1.58-2B-4T-gguf/
+            ggml-model-i2_s.gguf  <-- PUT IT HERE!
 ```
 
 ### System Requirements
@@ -241,31 +241,31 @@ ChiefPilot-Portable/
 
 ---
 
-## ??? Architecture
+## Architecture
 
 ```
 ChiefPilot/
-??? ?? Assets/                    # App icons and images
-??? ?? Engine/                    # BitNet inference engine
-?   ??? llama-server.exe         # Llama.cpp server
-?   ??? *.dll                    # Runtime libraries
-?   ??? ?? BitNet/models/        # AI model files (.gguf)
-??? ?? media/                     # Screenshots and media
-??? ?? Models/                    # Data models
-?   ??? ChatMessage.cs
-??? ?? Pages/                     # UI Pages
-?   ??? ChatPage.xaml(.cs)       # Main chat interface
-?   ??? HistoryPage.xaml(.cs)    # Chat history
-?   ??? SettingsPage.xaml(.cs)   # All settings
-??? ?? Services/                  # Core services
-?   ??? BitNetService.cs         # AI communication
-?   ??? EngineManager.cs         # Server lifecycle
-?   ??? SettingsService.cs       # Settings persistence
-??? ?? ViewModels/                # MVVM ViewModels
-?   ??? ChatViewModel.cs
-??? App.xaml(.cs)                 # Application entry
-??? MainWindow.xaml(.cs)          # Main window shell
-??? ChiefPilot.csproj            # Project file
+|-- Assets/                    # App icons and images
+|-- Engine/                    # BitNet inference engine
+|   |-- llama-server.exe       # Llama.cpp server
+|   |-- *.dll                  # Runtime libraries
+|   +-- BitNet/models/         # AI model files (.gguf)
+|-- media/                     # Screenshots and media
+|-- Models/                    # Data models
+|   +-- ChatMessage.cs
+|-- Pages/                     # UI Pages
+|   |-- ChatPage.xaml(.cs)     # Main chat interface
+|   |-- HistoryPage.xaml(.cs)  # Chat history
+|   +-- SettingsPage.xaml(.cs) # All settings
+|-- Services/                  # Core services
+|   |-- BitNetService.cs       # AI communication
+|   |-- EngineManager.cs       # Server lifecycle
+|   +-- SettingsService.cs     # Settings persistence
+|-- ViewModels/                # MVVM ViewModels
+|   +-- ChatViewModel.cs
+|-- App.xaml(.cs)              # Application entry
+|-- MainWindow.xaml(.cs)       # Main window shell
++-- ChiefPilot.csproj          # Project file
 ```
 
 ### Key Components
@@ -279,7 +279,7 @@ ChiefPilot/
 
 ---
 
-## ?? Configuration
+## Configuration
 
 ### Settings Location
 ```
@@ -311,7 +311,7 @@ The BitNet server runs on:
 
 ---
 
-## ?? Keyboard Shortcuts
+## Keyboard Shortcuts
 
 | Shortcut | Action |
 |----------|--------|
@@ -321,9 +321,9 @@ The BitNet server runs on:
 
 ---
 
-## ?? Credits & Acknowledgments
+## Credits and Acknowledgments
 
-### ????? Developer
+### Developer
 
 <table>
   <tr>
@@ -334,18 +334,18 @@ The BitNet server runs on:
         <sub><b>amzmihon</b></sub>
       </a>
       <br />
-      <sub>Lead Developer & Architect</sub>
+      <sub>Lead Developer and Architect</sub>
     </td>
   </tr>
 </table>
 
-### ?? Developed with GitHub Copilot
+### Developed with GitHub Copilot
 
 This application was **vibe coded** with **GitHub Copilot** - showcasing the power of AI-assisted development. The entire codebase, from the WinUI 3 interface to the complex EngineManager with Windows Job Objects, was crafted through collaborative human-AI programming.
 
 > *"The future of software development is not AI replacing developers, but AI empowering developers to build faster and better."*
 
-### ?? Special Thanks
+### Special Thanks
 
 #### Microsoft
 - **BitNet** - Revolutionary 1-bit quantization technology
@@ -360,7 +360,7 @@ This application was **vibe coded** with **GitHub Copilot** - showcasing the pow
 
 ---
 
-## ?? License
+## License
 
 ```
 MIT License
@@ -388,7 +388,7 @@ SOFTWARE.
 
 ---
 
-## ?? Links
+## Links
 
 - [GitHub Repository](https://github.com/amzmihon/ChiefPilot)
 - [Download Portable Version](https://1drv.ms/u/c/b9ad3fcc2084c860/IQAIz-cPYhcHTrIhyWGepxGtAVr4NIGIxwhdqR__gZ4sxaU?e=mpl2qT)
@@ -399,7 +399,7 @@ SOFTWARE.
 ---
 
 <p align="center">
-  <strong>Built with ?? by amzmihon</strong>
+  <strong>Built with love by amzmihon</strong>
   <br>
   <sub>Powered by Microsoft BitNet b1.58 2B4T | Vibe Coded with GitHub Copilot</sub>
 </p>
