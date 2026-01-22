@@ -1,4 +1,5 @@
-using Microsoft.UI.Xaml;
+﻿using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using ChiefPilot.Services;
 using System.Diagnostics;
 using System.IO;
@@ -12,10 +13,12 @@ public partial class App : Application
 {
     private Window? _mainWindow;
     private static Process? _serverProcess;
+    private static EngineManager? _engineManager;
     
     // Global services accessible throughout the app
     public static BitNetService BitNetService { get; private set; } = null!;
     public static SettingsService SettingsService { get; private set; } = null!;
+    public static EngineManager EngineManager => _engineManager ??= new EngineManager();
 
     public App()
     {
@@ -23,19 +26,203 @@ public partial class App : Application
         this.UnhandledException += App_UnhandledException;
     }
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         // Initialize services
         SettingsService = new SettingsService();
         BitNetService = new BitNetService(SettingsService.ServerUrl);
+        _engineManager = new EngineManager();
         
-        // Auto-start the BitNet server
-        StartBitNetServer();
-        
-        // Create and activate main window
+        // Create and activate main window first (needed for ContentDialog)
         _mainWindow = new MainWindow();
         _mainWindow.Closed += MainWindow_Closed;
         _mainWindow.Activate();
+        
+        // Validate engine dependencies before starting
+        var validation = _engineManager.ValidateEngineDependencies();
+        
+        if (!validation.IsValid)
+        {
+            // Show error dialog about missing engine assets
+            await ShowEngineMissingDialogAsync(validation);
+        }
+        else
+        {
+            // All good - start the BitNet server
+            StartBitNetServer();
+        }
+    }
+
+    /// <summary>
+    /// Shows a ContentDialog explaining that Engine Assets are incomplete
+    /// </summary>
+    private async Task ShowEngineMissingDialogAsync(EngineValidationResult validation)
+    {
+        try
+        {
+            // Build detailed message
+            var content = new StackPanel { Spacing = 12 };
+            
+            // Header
+            content.Children.Add(new TextBlock
+            {
+                Text = "The AI engine cannot start because required files are missing.",
+                TextWrapping = TextWrapping.Wrap,
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+            });
+            
+            // Missing files section
+            if (validation.MissingRequiredFiles.Count > 0)
+            {
+                var missingPanel = new StackPanel { Spacing = 4, Margin = new Thickness(0, 8, 0, 0) };
+                missingPanel.Children.Add(new TextBlock
+                {
+                    Text = "❌ Missing Required Files:",
+                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Red)
+                });
+                
+                foreach (var file in validation.MissingRequiredFiles)
+                {
+                    missingPanel.Children.Add(new TextBlock
+                    {
+                        Text = $"    • {file}",
+                        FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas")
+                    });
+                }
+                content.Children.Add(missingPanel);
+            }
+            
+            // Model missing
+            if (validation.ModelMissing)
+            {
+                content.Children.Add(new TextBlock
+                {
+                    Text = "❌ AI Model (.gguf) not found",
+                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Red)
+                });
+            }
+            
+            // Found files section
+            if (validation.FoundFiles.Count > 0)
+            {
+                var foundPanel = new StackPanel { Spacing = 4, Margin = new Thickness(0, 8, 0, 0) };
+                foundPanel.Children.Add(new TextBlock
+                {
+                    Text = "✓ Found Files:",
+                    Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Green)
+                });
+                
+                foreach (var file in validation.FoundFiles.Take(5))
+                {
+                    foundPanel.Children.Add(new TextBlock
+                    {
+                        Text = $"    • {file}",
+                        FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"),
+                        Opacity = 0.8
+                    });
+                }
+                content.Children.Add(foundPanel);
+            }
+            
+            // Engine folder path
+            content.Children.Add(new TextBlock
+            {
+                Text = $"📁 Engine folder:\n{validation.EngineDirectory}",
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 12, 0, 0),
+                Opacity = 0.8,
+                FontSize = 12
+            });
+            
+            // How to fix section
+            var howToFix = new StackPanel { Spacing = 4, Margin = new Thickness(0, 12, 0, 0) };
+            howToFix.Children.Add(new TextBlock
+            {
+                Text = "💡 How to Fix:",
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+            });
+            
+            if (validation.OpenMpMissing)
+            {
+                howToFix.Children.Add(new TextBlock
+                {
+                    Text = "1. Find libomp140.x86_64.dll in C:\\Program Files\\LLVM\\bin\\",
+                    TextWrapping = TextWrapping.Wrap
+                });
+                howToFix.Children.Add(new TextBlock
+                {
+                    Text = "2. Copy it to the Engine folder above",
+                    TextWrapping = TextWrapping.Wrap
+                });
+            }
+            else
+            {
+                howToFix.Children.Add(new TextBlock
+                {
+                    Text = "1. Ensure all DLLs from the BitNet build are in the Engine folder",
+                    TextWrapping = TextWrapping.Wrap
+                });
+            }
+            
+            howToFix.Children.Add(new TextBlock
+            {
+                Text = "3. Restart ChiefPilot after adding the files",
+                TextWrapping = TextWrapping.Wrap
+            });
+            content.Children.Add(howToFix);
+            
+            // Create and show dialog
+            var dialog = new ContentDialog
+            {
+                Title = _engineManager.GetMissingDependencyTitle(),
+                Content = new ScrollViewer
+                {
+                    Content = content,
+                    MaxHeight = 400
+                },
+                PrimaryButtonText = "Open Engine Folder",
+                SecondaryButtonText = "Continue Anyway",
+                CloseButtonText = "Exit",
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = _mainWindow?.Content?.XamlRoot
+            };
+            
+            var result = await dialog.ShowAsync();
+            
+            switch (result)
+            {
+                case ContentDialogResult.Primary:
+                    // Open Engine folder in Explorer
+                    if (!string.IsNullOrEmpty(validation.EngineDirectory) && Directory.Exists(validation.EngineDirectory))
+                    {
+                        Process.Start(new ProcessStartInfo
+                        {
+                            FileName = "explorer.exe",
+                            Arguments = validation.EngineDirectory,
+                            UseShellExecute = true
+                        });
+                    }
+                    break;
+                    
+                case ContentDialogResult.Secondary:
+                    // Try to start anyway (will likely fail but user requested)
+                    Debug.WriteLine("[ChiefPilot] User chose to continue despite missing files");
+                    StartBitNetServer();
+                    break;
+                    
+                case ContentDialogResult.None:
+                    // Exit application
+                    Debug.WriteLine("[ChiefPilot] User chose to exit due to missing engine files");
+                    _mainWindow?.Close();
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"[ChiefPilot] Error showing engine missing dialog: {ex.Message}");
+            // Fall back to starting server anyway
+            StartBitNetServer();
+        }
     }
 
     /// <summary>

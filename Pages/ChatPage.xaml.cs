@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using ChiefPilot.ViewModels;
+using ChiefPilot.Services;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Windows.Storage.Pickers;
@@ -29,6 +30,52 @@ public sealed partial class ChatPage : Page
         DataContext = ViewModel;
         
         Loaded += ChatPage_Loaded;
+        Unloaded += ChatPage_Unloaded;
+        
+        // Subscribe to tool execution events
+        if (App.BitNetService?.ToolService != null)
+        {
+            App.BitNetService.ToolService.ToolExecutionStatusChanged += OnToolExecutionStatusChanged;
+        }
+    }
+
+    private void ChatPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        // Unsubscribe from tool execution events
+        if (App.BitNetService?.ToolService != null)
+        {
+            App.BitNetService.ToolService.ToolExecutionStatusChanged -= OnToolExecutionStatusChanged;
+        }
+    }
+
+    private void OnToolExecutionStatusChanged(object? sender, ToolExecutionEventArgs e)
+    {
+        // Update UI on the dispatcher thread
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            switch (e.Status)
+            {
+                case ToolExecutionStatus.Starting:
+                    ToolStatusText.Text = $"ChiefPilot is {e.DisplayName}...";
+                    ToolStatusIndicator.Visibility = Visibility.Visible;
+                    break;
+                    
+                case ToolExecutionStatus.Completed:
+                case ToolExecutionStatus.Failed:
+                    // Hide after a brief delay to show completion
+                    _ = HideToolStatusAfterDelay();
+                    break;
+            }
+        });
+    }
+
+    private async Task HideToolStatusAfterDelay()
+    {
+        await Task.Delay(800);
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            ToolStatusIndicator.Visibility = Visibility.Collapsed;
+        });
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

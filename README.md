@@ -9,11 +9,12 @@
 </p>
 
 <p align="center">
-  <a href="#features">Features</a> •
-  <a href="#installation">Installation</a> •
-  <a href="#architecture">Architecture</a> •
-  <a href="#configuration">Configuration</a> •
-  <a href="#credits">Credits</a>
+  <a href="#-quick-download">Download</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-installation">Installation</a> •
+  <a href="#-screenshots">Screenshots</a> •
+  <a href="#-architecture">Architecture</a> •
+  <a href="#-credits">Credits</a>
 </p>
 
 <p align="center">
@@ -26,11 +27,78 @@
 
 ---
 
+## ?? Quick Download
+
+> **?? Just download, extract, and run - No installation required!**
+
+| Download | Description |
+|----------|-------------|
+| [**?? ChiefPilot Portable (OneDrive)**](https://1drv.ms/u/c/b9ad3fcc2084c860/IQAIz-cPYhcHTrIhyWGepxGtAVr4NIGIxwhdqR__gZ4sxaU?e=mpl2qT) | **Recommended** - Ready-to-run portable package with all dependencies |
+| [GitHub Releases](https://github.com/amzmihon/ChiefPilot/releases) | Source code and release notes |
+
+### What's Included in Portable Package
+- ? ChiefPilot application
+- ? .NET 9 Runtime (bundled)
+- ? Windows App SDK (bundled)
+- ? All VC++ Runtime DLLs (bundled)
+- ? BitNet AI Engine (llama-server)
+- ?? AI Model - Download separately (~1.1 GB) - See [Installation](#-installation)
+
+---
+
 ## ?? Overview
 
 **ChiefPilot** is a professional-grade, privacy-first AI assistant that runs entirely on your local machine. Built with modern Windows 11 UI (WinUI 3 with Mica Alt backdrop) and powered by Microsoft's revolutionary **BitNet b1.58 2B4T** 1-bit quantization technology, it delivers impressive AI capabilities without requiring a GPU or internet connection.
 
 > ?? **Vibe Coded with GitHub Copilot** - This entire application was developed through collaborative AI-assisted programming with GitHub Copilot, showcasing the future of human-AI development workflows.
+
+<p align="center">
+  <img src="media/how%20to%20start%20the%20ChiefPilot.png" alt="ChiefPilot Main Interface" width="700"/>
+  <br>
+  <em>ChiefPilot running on Windows 11 with Mica backdrop</em>
+</p>
+
+---
+
+## ?? Screenshots
+
+### Main Chat Interface
+<p align="center">
+  <img src="media/how%20to%20start%20the%20ChiefPilot.png" alt="Chat Interface" width="700"/>
+</p>
+
+### Settings & Configuration
+<p align="center">
+  <img src="media/Features%20settings-1.png" alt="Settings Page 1" width="400"/>
+  <img src="media/Features%20settings-2.png" alt="Settings Page 2" width="400"/>
+</p>
+
+<p align="center">
+  <img src="media/Features%20settings-3.png" alt="Settings Page 3" width="400"/>
+  <img src="media/Features%20settings-4.png" alt="Settings Page 4" width="400"/>
+</p>
+
+<p align="center">
+  <img src="media/Features%20settings-5.png" alt="Settings Page 5" width="400"/>
+  <img src="media/Features%20settings-6.png" alt="Settings Page 6" width="400"/>
+</p>
+
+### File & Photo Upload Options
+<p align="center">
+  <img src="media/photos%20and%20files%20add%20options.png" alt="Upload Options" width="500"/>
+</p>
+
+### Tested in Windows Sandbox (Portable Verification)
+<p align="center">
+  <img src="media/testing%20in%20the%20Windows%20Sandbox.png" alt="Windows Sandbox Test" width="700"/>
+  <br>
+  <em>100% portable - works on clean Windows without any installation!</em>
+</p>
+
+### Performance on Intel i7-13700KF
+<p align="center">
+  <img src="media/intel(R)%20i7-13700KF.jpeg" alt="Intel i7-13700KF Performance" width="500"/>
+</p>
 
 ---
 
@@ -70,6 +138,7 @@
 #### CPU Thread Management
 - **Auto-detection** of CPU cores
 - **Optimized for AMD Ryzen** (tested on Ryzen 7 5700G)
+- **Intel Core i7** (tested on i7-13700KF)
 - **Configurable thread count** (1-32 threads)
 - **Context size control** (512 - 8192 tokens)
 
@@ -91,7 +160,7 @@
 
 - **Speech-to-Text (STT)** - Voice input support
 - **Text-to-Speech (TTS)** - AI responds with natural voice
-- **Voice Activation** - Wake word: "Hey ChiefPilot"
+- **Voice Activation** - Wake word detection
 - **Multi-language Support** - Configurable language settings
 
 ### ?? Advanced Input Features
@@ -114,65 +183,19 @@
 
 > ?? **For detailed step-by-step instructions, see [QUICKSTART.md](QUICKSTART.md)**
 
-### Quick Start (3 Steps)
+### Option 1: Download Portable Package (Recommended)
 
-#### Step 1: Download ChiefPilot
-Download the latest release from [Releases](https://github.com/amzmihon/ChiefPilot/releases) and extract it.
+1. **Download** the portable package from [OneDrive](https://1drv.ms/u/c/b9ad3fcc2084c860/IQAIz-cPYhcHTrIhyWGepxGtAVr4NIGIxwhdqR__gZ4sxaU?e=mpl2qT)
+2. **Extract** the ZIP file to any folder
+3. **Download the AI Model** (see below)
+4. **Run** `!START_CHIEFPILOT.bat` or `app\ChiefPilot.exe`
 
-#### Step 2: Download the AI Model ?? REQUIRED
-
-The BitNet model (~1.1 GB) is **required** but not included in the repository.
-
-?? **[Download ggml-model-i2_s.gguf from Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/blob/main/ggml-model-i2_s.gguf)**
-
-**Direct download:**
-```
-https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf
-```
-
-#### Step 3: Place the Model File
-
-Put the downloaded `ggml-model-i2_s.gguf` file here:
-
-```
-ChiefPilot/
-??? Engine/
-    ??? BitNet/
-        ??? models/
-            ??? bitnet-b1.58-2B-4T-gguf/
-                ??? ggml-model-i2_s.gguf  ? PUT IT HERE!
-```
-
-**PowerShell command:**
-```powershell
-mkdir -Force "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf"
-move ggml-model-i2_s.gguf "Engine\BitNet\models\bitnet-b1.58-2B-4T-gguf\"
-```
-
-#### Step 4: Run!
-
-Double-click `ChiefPilot.exe` - that's it! ??
-
-The app will automatically start the AI server and connect.
-
-### System Requirements
-
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
-| **OS** | Windows 10 (1809) | Windows 11 |
-| **CPU** | x64 processor | AMD Ryzen 7 / Intel Core i7 |
-| **RAM** | 8 GB | 16 GB |
-| **Storage** | 2 GB | 4 GB (with model) |
-| **GPU** | Not required | - |
-
-### Building from Source
+### Option 2: Build from Source
 
 ```bash
 # Clone the repository
 git clone https://github.com/amzmihon/ChiefPilot.git
 cd ChiefPilot
-
-# Download the model (see Step 2 above)
 
 # Restore packages
 dotnet restore
@@ -184,16 +207,37 @@ dotnet build -c Debug -p:Platform=x64
 dotnet run
 ```
 
-### Creating Portable Package
+### ?? Download the AI Model (REQUIRED)
 
-```bash
-# Use the build script
-.\build-portable.bat
+The BitNet model (~1.1 GB) is **required** but not included due to size.
 
-# Or manually
-msbuild /t:Build /p:Configuration=Debug /p:Platform=x64 /p:SelfContained=true
-xcopy "bin\x64\Debug\net9.0-windows10.0.22621.0\win-x64\*" "ChiefPilot-Portable\" /E /I /Y
+?? **[Download ggml-model-i2_s.gguf from Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/blob/main/ggml-model-i2_s.gguf)**
+
+**Direct download link:**
 ```
+https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf
+```
+
+**Place the model file here:**
+```
+ChiefPilot-Portable/
+??? app/
+    ??? Engine/
+        ??? BitNet/
+            ??? models/
+                ??? bitnet-b1.58-2B-4T-gguf/
+                    ??? ggml-model-i2_s.gguf  ? PUT IT HERE!
+```
+
+### System Requirements
+
+| Component | Minimum | Recommended |
+|-----------|---------|-------------|
+| **OS** | Windows 10 (1809) | Windows 11 |
+| **CPU** | x64 processor | AMD Ryzen 7 / Intel Core i7 |
+| **RAM** | 8 GB | 16 GB |
+| **Storage** | 2 GB | 4 GB (with model) |
+| **GPU** | Not required | - |
 
 ---
 
@@ -204,15 +248,15 @@ ChiefPilot/
 ??? ?? Assets/                    # App icons and images
 ??? ?? Engine/                    # BitNet inference engine
 ?   ??? llama-server.exe         # Llama.cpp server
-?   ??? ggml.dll                 # GGML backend
-?   ??? llama.dll                # Llama library
+?   ??? *.dll                    # Runtime libraries
 ?   ??? ?? BitNet/models/        # AI model files (.gguf)
+??? ?? media/                     # Screenshots and media
 ??? ?? Models/                    # Data models
 ?   ??? ChatMessage.cs
 ??? ?? Pages/                     # UI Pages
 ?   ??? ChatPage.xaml(.cs)       # Main chat interface
 ?   ??? HistoryPage.xaml(.cs)    # Chat history
-?   ??? SettingsPage.xaml(.cs)   # All settings (1000+ lines!)
+?   ??? SettingsPage.xaml(.cs)   # All settings
 ??? ?? Services/                  # Core services
 ?   ??? BitNetService.cs         # AI communication
 ?   ??? EngineManager.cs         # Server lifecycle
@@ -347,8 +391,10 @@ SOFTWARE.
 ## ?? Links
 
 - [GitHub Repository](https://github.com/amzmihon/ChiefPilot)
+- [Download Portable Version](https://1drv.ms/u/c/b9ad3fcc2084c860/IQAIz-cPYhcHTrIhyWGepxGtAVr4NIGIxwhdqR__gZ4sxaU?e=mpl2qT)
 - [BitNet by Microsoft](https://github.com/microsoft/BitNet)
 - [llama.cpp](https://github.com/ggerganov/llama.cpp)
+- [Hugging Face Model](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf)
 
 ---
 

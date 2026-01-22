@@ -75,6 +75,7 @@ public class SettingsService
     public bool EnableTerminalAccess { get => _settings.EnableTerminalAccess; set => _settings.EnableTerminalAccess = value; }
     public bool EnableScreenAccess { get => _settings.EnableScreenAccess; set => _settings.EnableScreenAccess = value; }
     public bool EnableImageUpload { get => _settings.EnableImageUpload; set => _settings.EnableImageUpload = value; }
+    public bool EnableTools { get => _settings.EnableTools; set => _settings.EnableTools = value; }
 
     // Probability Settings
     public double MinProbability { get => _settings.MinProbability; set => _settings.MinProbability = Math.Clamp(value, 0.0, 1.0); }
@@ -190,6 +191,7 @@ public class AppSettings
     public bool EnableTerminalAccess { get; set; } = false;
     public bool EnableScreenAccess { get; set; } = false;
     public bool EnableImageUpload { get; set; } = false;
+    public bool EnableTools { get; set; } = true; // AI Tools enabled by default
 
     // Probability Settings
     public double MinProbability { get; set; } = 0.0;

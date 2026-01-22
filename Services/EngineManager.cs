@@ -22,6 +22,40 @@ public class EngineManager : IDisposable
     public bool IsRunning => _serverProcess != null && !_serverProcess.HasExited;
     public bool IsServerReady => _isServerReady;
     public int? ProcessId => _serverProcess?.Id;
+    
+    /// <summary>
+    /// List of ALL required files for llama-server to run properly on ANY computer
+    /// These are CRITICAL - without them, the server will crash on other PCs
+    /// </summary>
+    public static readonly string[] RequiredEngineFiles = new[]
+    {
+        "llama-server.exe",  // The inference server
+        "llama.dll",         // Core llama.cpp library
+        "ggml.dll",          // GGML tensor library
+    };
+    
+    /// <summary>
+    /// Visual C++ Runtime DLLs - REQUIRED for llama-server.exe to run
+    /// These are from the VC++ 2015-2022 Redistributable
+    /// Without these, you get "MSVCP140.dll not found" errors
+    /// </summary>
+    public static readonly string[] VcRuntimeFiles = new[]
+    {
+        "msvcp140.dll",       // C++ Standard Library
+        "vcruntime140.dll",   // VC++ Runtime
+        "vcruntime140_1.dll", // VC++ Runtime (additional)
+    };
+    
+    /// <summary>
+    /// OpenMP runtime DLLs - at least ONE is required for llama-server to work
+    /// Without OpenMP, the server will fail with "DLL not found" on other computers
+    /// </summary>
+    public static readonly string[] OpenMpRuntimeFiles = new[]
+    {
+        "libomp140.x86_64.dll",  // LLVM/Clang OpenMP (preferred)
+        "libomp.dll",            // Generic OpenMP
+        "vcomp140.dll"           // Visual C++ OpenMP (MSVC alternative)
+    };
 
     public event EventHandler<string>? OutputReceived;
     public event EventHandler<string>? ErrorReceived;
@@ -197,6 +231,180 @@ public class EngineManager : IDisposable
     }
 
     /// <summary>
+    /// Validates that all required DLLs are present for the engine to run
+    /// This checks ALL critical files needed for portable deployment
+    /// </summary>
+    /// <returns>Validation result with any missing files listed</returns>
+    public EngineValidationResult ValidateEngineDependencies()
+    {
+        var result = new EngineValidationResult();
+        var engineDir = Path.GetDirectoryName(_enginePath) ?? "";
+        result.EngineDirectory = engineDir;
+        
+        // Check all required engine files (exe and dlls)
+        foreach (var file in RequiredEngineFiles)
+        {
+            var filePath = Path.Combine(engineDir, file);
+            if (File.Exists(filePath))
+            {
+                result.FoundFiles.Add(file);
+            }
+            else
+            {
+                result.MissingRequiredFiles.Add(file);
+            }
+        }
+        
+        // Check for Visual C++ Runtime DLLs - CRITICAL for portable deployment
+        // Without these, you get "MSVCP140.dll not found" error on clean Windows
+        bool hasVcRuntime = true;
+        foreach (var dll in VcRuntimeFiles)
+        {
+            var dllPath = Path.Combine(engineDir, dll);
+            if (File.Exists(dllPath))
+            {
+                result.FoundFiles.Add(dll);
+            }
+            else
+            {
+                // Check if it's vcruntime140_1.dll which might not always be needed
+                if (dll != "vcruntime140_1.dll")
+                {
+                    hasVcRuntime = false;
+                    result.MissingRequiredFiles.Add($"{dll} (VC++ Runtime)");
+                }
+            }
+        }
+        
+        if (!hasVcRuntime)
+        {
+            result.VcRuntimeMissing = true;
+            result.VcRuntimeError = "CRITICAL: Visual C++ Runtime DLLs not found!\n\n" +
+                                    "The AI engine requires msvcp140.dll and vcruntime140.dll to run.\n" +
+                                    "Without them, the app will crash with 'MSVCP140.dll not found'.\n\n" +
+                                    "To fix this, copy these DLLs from:\n" +
+                                    "C:\\Windows\\System32\\ (on your dev machine)\n" +
+                                    "or from Visual Studio's VC++ Redistributable folder";
+        }
+        
+        // Check for OpenMP runtime - CRITICAL for portable deployment
+        // Without it, llama-server.exe will crash with "DLL not found" on other computers
+        bool hasOpenMpRuntime = false;
+        foreach (var dll in OpenMpRuntimeFiles)
+        {
+            var dllPath = Path.Combine(engineDir, dll);
+            if (File.Exists(dllPath))
+            {
+                hasOpenMpRuntime = true;
+                result.FoundOpenMpDll = dll;
+                result.FoundFiles.Add(dll);
+                break;
+            }
+        }
+        
+        if (!hasOpenMpRuntime)
+        {
+            // OpenMP is REQUIRED for portable deployment
+            result.MissingRequiredFiles.Add("libomp140.x86_64.dll (OpenMP runtime)");
+            result.OpenMpMissing = true;
+            result.OpenMpError = "CRITICAL: OpenMP runtime DLL not found!\n\n" +
+                                 "The AI engine requires libomp140.x86_64.dll to run.\n" +
+                                 "Without it, the app will crash on other computers.\n\n" +
+                                 "To fix this:\n" +
+                                 "1. Find libomp140.x86_64.dll in C:\\Program Files\\LLVM\\bin\\\n" +
+                                 "2. Or get it from your BitNet build output folder\n" +
+                                 "3. Copy it to the Engine folder";
+        }
+        
+        // Check for model
+        if (!File.Exists(_modelPath))
+        {
+            result.ModelMissing = true;
+            result.ModelPath = _modelPath;
+        }
+        else
+        {
+            result.FoundFiles.Add(Path.GetFileName(_modelPath));
+        }
+        
+        // Validation passes only if ALL required files are present AND OpenMP is found
+        result.IsValid = result.MissingRequiredFiles.Count == 0 && !result.ModelMissing;
+        
+        return result;
+    }
+
+    /// <summary>
+    /// Gets a user-friendly error message for missing dependencies
+    /// </summary>
+    public string GetMissingDependencyMessage()
+    {
+        var validation = ValidateEngineDependencies();
+        
+        if (validation.IsValid)
+            return string.Empty;
+        
+        var messages = new List<string>();
+        
+        messages.Add("???????????????????????????????????????????????????????????");
+        messages.Add("        ENGINE ASSETS INCOMPLETE");
+        messages.Add("???????????????????????????????????????????????????????????");
+        messages.Add("");
+        
+        if (validation.MissingRequiredFiles.Count > 0)
+        {
+            messages.Add("? MISSING REQUIRED FILES:");
+            foreach (var file in validation.MissingRequiredFiles)
+            {
+                messages.Add($"   • {file}");
+            }
+            messages.Add("");
+        }
+        
+        if (validation.ModelMissing)
+        {
+            messages.Add("? AI MODEL NOT FOUND:");
+            messages.Add($"   Expected: {validation.ModelPath}");
+            messages.Add("");
+        }
+        
+        if (validation.FoundFiles.Count > 0)
+        {
+            messages.Add("? Found files:");
+            foreach (var file in validation.FoundFiles)
+            {
+                messages.Add($"   • {file}");
+            }
+            messages.Add("");
+        }
+        
+        messages.Add($"?? Engine folder: {validation.EngineDirectory}");
+        messages.Add("");
+        messages.Add("???????????????????????????????????????????????????????????");
+        messages.Add("HOW TO FIX:");
+        messages.Add("1. Ensure all DLLs from BitNet build are in the Engine folder");
+        messages.Add("2. Copy libomp140.x86_64.dll from C:\\Program Files\\LLVM\\bin\\");
+        messages.Add("3. Download the AI model (.gguf file) if missing");
+        messages.Add("???????????????????????????????????????????????????????????");
+        
+        return string.Join("\n", messages);
+    }
+
+    /// <summary>
+    /// Get a formatted title for missing dependency dialogs
+    /// </summary>
+    public string GetMissingDependencyTitle()
+    {
+        var validation = ValidateEngineDependencies();
+        if (validation.OpenMpMissing)
+            return "OpenMP Runtime Missing";
+        if (validation.MissingRequiredFiles.Count > 0)
+            return "Engine Files Missing";
+        if (validation.ModelMissing)
+            return "AI Model Missing";
+        return "Engine Configuration Error";
+    }
+
+    /// <summary>
     /// Health check - waits for server to be ready before returning
     /// </summary>
     public async Task<bool> WaitForServerReadyAsync(int port = 9999, int maxWaitSeconds = 60)
@@ -264,6 +472,30 @@ public class EngineManager : IDisposable
         {
             Debug.WriteLine("[EngineManager] External llama-server instance detected");
             return true;
+        }
+
+        // Validate all dependencies before starting
+        var validation = ValidateEngineDependencies();
+        
+        if (!validation.IsValid)
+        {
+            var errorMsg = GetMissingDependencyMessage();
+            Debug.WriteLine($"[EngineManager] Validation failed:\n{errorMsg}");
+            ErrorReceived?.Invoke(this, errorMsg);
+            return false;
+        }
+        
+        // Log warning if VC++ Runtime or OpenMP issues detected
+        if (validation.VcRuntimeMissing && !string.IsNullOrEmpty(validation.VcRuntimeError))
+        {
+            Debug.WriteLine($"[EngineManager] WARNING: {validation.VcRuntimeError}");
+            ErrorReceived?.Invoke(this, $"?? {validation.VcRuntimeError}");
+        }
+        
+        if (validation.OpenMpMissing && !string.IsNullOrEmpty(validation.OpenMpError))
+        {
+            Debug.WriteLine($"[EngineManager] WARNING: {validation.OpenMpError}");
+            ErrorReceived?.Invoke(this, $"?? {validation.OpenMpError}");
         }
 
         if (!File.Exists(_enginePath))
@@ -407,5 +639,82 @@ public class EngineManager : IDisposable
     ~EngineManager()
     {
         Dispose();
+    }
+}
+
+/// <summary>
+/// Result of engine dependency validation for portable deployment
+/// </summary>
+public class EngineValidationResult
+{
+    /// <summary>
+    /// True if ALL required dependencies are present (including VC++ Runtime and OpenMP)
+    /// </summary>
+    public bool IsValid { get; set; }
+    
+    /// <summary>
+    /// List of required files that are missing (exe and dlls)
+    /// </summary>
+    public List<string> MissingRequiredFiles { get; } = new();
+    
+    /// <summary>
+    /// List of files that were successfully found
+    /// </summary>
+    public List<string> FoundFiles { get; } = new();
+    
+    /// <summary>
+    /// True if Visual C++ Runtime DLLs are missing (msvcp140.dll, vcruntime140.dll)
+    /// </summary>
+    public bool VcRuntimeMissing { get; set; }
+    
+    /// <summary>
+    /// Error message specific to VC++ Runtime being missing
+    /// </summary>
+    public string? VcRuntimeError { get; set; }
+    
+    /// <summary>
+    /// True if OpenMP runtime is missing (CRITICAL for portable deployment)
+    /// </summary>
+    public bool OpenMpMissing { get; set; }
+    
+    /// <summary>
+    /// Error message specific to OpenMP being missing
+    /// </summary>
+    public string? OpenMpError { get; set; }
+    
+    /// <summary>
+    /// The OpenMP DLL that was found (if any)
+    /// </summary>
+    public string? FoundOpenMpDll { get; set; }
+    
+    /// <summary>
+    /// True if the AI model file is missing
+    /// </summary>
+    public bool ModelMissing { get; set; }
+    
+    /// <summary>
+    /// Path where the model was expected
+    /// </summary>
+    public string? ModelPath { get; set; }
+    
+    /// <summary>
+    /// The engine directory that was checked
+    /// </summary>
+    public string? EngineDirectory { get; set; }
+    
+    /// <summary>
+    /// Gets a summary of what's missing for display purposes
+    /// </summary>
+    public string GetSummary()
+    {
+        if (IsValid) return "All engine files present ?";
+        
+        var missing = new List<string>();
+        if (VcRuntimeMissing) missing.Add("VC++ Runtime");
+        if (OpenMpMissing) missing.Add("OpenMP runtime");
+        if (MissingRequiredFiles.Count > 0) missing.Add($"{MissingRequiredFiles.Count} engine files");
+        if (ModelMissing) missing.Add("AI model");
+        
+        return $"Missing: {string.Join(", ", missing)}";
     }
 }

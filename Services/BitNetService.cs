@@ -11,11 +11,18 @@ namespace ChiefPilot.Services;
 public class BitNetService : IDisposable
 {
     private readonly HttpClient _httpClient;
+    private readonly ToolService _toolService;
     private string _serverUrl;
+
+    /// <summary>
+    /// Provides access to the tool service for event subscriptions
+    /// </summary>
+    public ToolService ToolService => _toolService;
 
     public BitNetService(string serverUrl = "http://127.0.0.1:9999")
     {
         _serverUrl = serverUrl;
+        _toolService = new ToolService();
         _httpClient = new HttpClient
         {
             Timeout = TimeSpan.FromMinutes(5) // Allow for long inference times
@@ -34,12 +41,17 @@ public class BitNetService : IDisposable
             var settings = App.SettingsService;
             var messages = new List<object>();
 
-            // Add system prompt from settings
-            messages.Add(new 
-            { 
-                role = "system", 
-                content = settings?.SystemPrompt ?? "You are ChiefPilot, a helpful AI assistant powered by BitNet b1.58 2B4T running locally. Be concise, accurate, and helpful." 
-            });
+            // Build system prompt with tool instructions if enabled
+            var systemPrompt = settings?.SystemPrompt ?? "You are ChiefPilot, a helpful AI assistant powered by BitNet b1.58 2B4T running locally. Be concise, accurate, and helpful.";
+            
+            // Add tool instructions if tools are enabled
+            if (settings?.EnableTools ?? true)
+            {
+                systemPrompt += "\n\n" + GetToolInstructions();
+            }
+
+            // Add system prompt
+            messages.Add(new { role = "system", content = systemPrompt });
 
             // Add conversation history for context
             if (conversationHistory != null)
@@ -96,7 +108,15 @@ public class BitNetService : IDisposable
                 .GetProperty("content")
                 .GetString();
 
-            return assistantMessage ?? "No response received.";
+            var result = assistantMessage ?? "No response received.";
+
+            // Process any tool calls in the response
+            if (settings?.EnableTools ?? true)
+            {
+                result = await _toolService.ProcessToolCallsAsync(result);
+            }
+
+            return result;
         }
         catch (HttpRequestException ex)
         {
@@ -114,6 +134,33 @@ public class BitNetService : IDisposable
         {
             return $"⚠️ Unexpected error: {ex.Message}";
         }
+    }
+
+    private string GetToolInstructions()
+    {
+        return @"You have access to tools to help answer questions. When you need real-time information or to perform calculations, use tools by including them in your response with this format: [TOOL:function_name(arguments)]
+
+AVAILABLE TOOLS:
+- [TOOL:get_time()] - Get current time
+- [TOOL:get_date()] - Get current date  
+- [TOOL:get_datetime()] - Get date and time
+- [TOOL:calculate(expression)] - Math calculation (e.g., [TOOL:calculate(15*7+3)])
+- [TOOL:system_info()] - Get computer info
+- [TOOL:cpu_info()] - Get CPU details
+- [TOOL:memory_info()] - Get RAM usage
+- [TOOL:disk_info()] - Get disk space
+- [TOOL:list_files(path)] - List files in a directory
+- [TOOL:file_exists(path)] - Check if file exists
+- [TOOL:random_number(min,max)] - Generate random number
+- [TOOL:ping(host)] - Ping a network host
+- [TOOL:get_ip()] - Get local IP address
+
+EXAMPLES:
+- User asks ""what time is it?"" → Respond: The current time is [TOOL:get_time()]
+- User asks ""calculate 25 * 4"" → Respond: 25 × 4 = [TOOL:calculate(25*4)]
+- User asks ""how much RAM?"" → Respond: [TOOL:memory_info()]
+
+Use tools naturally in your responses when they would be helpful.";
     }
 
     public async Task<bool> CheckServerHealthAsync()
