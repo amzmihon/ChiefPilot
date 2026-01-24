@@ -1,30 +1,52 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows10.0.22621.0</TargetFramework>
-    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
-    <RootNamespace>ChiefPilot</RootNamespace>
-    <AssemblyName>ChiefPilot</AssemblyName>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <UseWinUI>true</UseWinUI>
+<PropertyGroup>
+  <OutputType>WinExe</OutputType>
+  <TargetFramework>net9.0-windows10.0.22621.0</TargetFramework>
+  <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  <RootNamespace>ChiefPilot</RootNamespace>
+  <AssemblyName>ChiefPilot</AssemblyName>
+  <Nullable>enable</Nullable>
+  <ImplicitUsings>enable</ImplicitUsings>
+  <UseWinUI>true</UseWinUI>
     
-    <!-- ═══════════════════════════════════════════════════════════════ -->
-    <!-- PORTABLE / UNPACKAGED DEPLOYMENT (Zero-Install) -->
-    <!-- ═══════════════════════════════════════════════════════════════ -->
-    <WindowsPackageType>None</WindowsPackageType>
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- APPLICATION IDENTITY - HARDCODED INTO BINARY                   -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <Product>ChiefPilot</Product>
+  <AssemblyTitle>ChiefPilot</AssemblyTitle>
+  <Description>Local AI Assistant powered by BitNet b1.58 2B4T - Your Private, Offline AI Companion</Description>
+  <Company>Abdullah Mohammad Zakaria (amzmihon)</Company>
+  <Authors>Abdullah Mohammad Zakaria</Authors>
+  <Copyright>Copyright © 2024-2025 Abdullah Mohammad Zakaria. Open Source under MIT License.</Copyright>
+  <Version>1.0.0</Version>
+  <FileVersion>1.0.0.0</FileVersion>
+  <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  <PackageProjectUrl>https://github.com/amzmihon/ChiefPilot</PackageProjectUrl>
+  <RepositoryUrl>https://github.com/amzmihon/ChiefPilot</RepositoryUrl>
+  <RepositoryType>git</RepositoryType>
+  <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  <PackageTags>AI;BitNet;Local;Offline;Assistant;WinUI3</PackageTags>
     
-    <!-- Force x64 platform (required for libomp140.x86_64.dll) -->
-    <Platforms>x64</Platforms>
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <PlatformTarget>x64</PlatformTarget>
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- PORTABLE / UNPACKAGED DEPLOYMENT (Zero-Install) -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <WindowsPackageType>None</WindowsPackageType>
     
-    <!-- Self-contained: Bundle .NET Runtime (no install required) -->
-    <SelfContained>true</SelfContained>
+  <!-- Force x64 platform (required for libomp140.x86_64.dll) -->
+  <Platforms>x64</Platforms>
+  <PlatformTarget>x64</PlatformTarget>
     
-    <!-- Self-contained: Bundle Windows App SDK (no install required) -->
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+  <!-- Self-contained: Bundle .NET Runtime (no install required) -->
+  <!-- Only for Publish, not for Debug -->
+  <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
+  <SelfContained Condition="'$(Configuration)' == 'Debug'">false</SelfContained>
+    
+  <!-- RuntimeIdentifier only for Release/Publish -->
+  <RuntimeIdentifier Condition="'$(Configuration)' == 'Release'">win-x64</RuntimeIdentifier>
+    
+  <!-- Self-contained: Bundle Windows App SDK (no install required) -->
+    <WindowsAppSDKSelfContained Condition="'$(Configuration)' == 'Release'">true</WindowsAppSDKSelfContained>
     
     <!-- Unpackaged deployment - disable all MSIX/PRI packaging -->
     <AppxPackage>false</AppxPackage>
@@ -34,15 +56,16 @@
     <AppxBundle>Never</AppxBundle>
     <DisableMsixProjectCapabilityAddedByProject>true</DisableMsixProjectCapabilityAddedByProject>
     
-    <!-- Disable PRI resource generation (fixes build tools missing ExpandPriContent task) -->
+    <!-- CRITICAL: Completely disable PRI/MRT resource generation -->
     <EnablePriGeneration>false</EnablePriGeneration>
-    <IncludePackageReferencesDuringMarkupCompilation>false</IncludePackageReferencesDuringMarkupCompilation>
-    
-    <!-- Additional MrtCore/PRI disable flags for CLI builds -->
     <EnableDefaultPriItems>false</EnableDefaultPriItems>
     <GeneratePriConfigXmlFile>false</GeneratePriConfigXmlFile>
     <GeneratePriFile>false</GeneratePriFile>
     <_SkipExpandPriContent>true</_SkipExpandPriContent>
+    <IncludePackageReferencesDuringMarkupCompilation>false</IncludePackageReferencesDuringMarkupCompilation>
+    <SkipMrtCoreGeneration>true</SkipMrtCoreGeneration>
+    <MrtCoreCompiledResourcesOutputPath></MrtCoreCompiledResourcesOutputPath>
+    
     
     <!-- Allow unsafe code for P/Invoke (Job Objects) -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -106,26 +129,24 @@
   <ItemGroup>
     <Content Remove="Assets\.gitkeep" />
   </ItemGroup>
-  <ItemGroup>
-    <Page Remove="Pages\SettingsPageNew.xaml" />
-  </ItemGroup>
+  
   <ItemGroup>
     <Content Include="bin\Publish\ChiefPilot-Portable\README.txt" />
   </ItemGroup>
   <ItemGroup>
+    <None Include=".github\copilot-instructions.md" />
     <None Include="bin\Publish\ChiefPilot-Portable\!START_CHIEFPILOT.bat" />
     <None Include="bin\Publish\ChiefPilot-Portable\README.md" />
   </ItemGroup>
-  <ItemGroup>
-    <None Update="Pages\SettingsPageNew.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </None>
-  </ItemGroup>
 
-  <!-- Override the ExpandPriContent target to prevent MrtCore.PriGen.targets error -->
-  <Target Name="ExpandPriContent" BeforeTargets="GeneratePriConfigXmlFile" />
-  <Target Name="_GeneratePriConfigXmlFile" BeforeTargets="GeneratePriFile" />
-  <Target Name="_GeneratePriFile" BeforeTargets="_CreatePriConfigXmlInputItems" />
+  <!-- Override ALL PRI/Resource targets to prevent MrtCore.PriGen.targets errors -->
+  <Target Name="ExpandPriContent" />
+  <Target Name="_GeneratePriConfigXmlFile" />
+  <Target Name="_GeneratePriFile" />
+  <Target Name="_CreatePriConfigXmlInputItems" />
+  <Target Name="GeneratePriConfigXmlFile" />
+  <Target Name="GeneratePriFile" />
+  <Target Name="_ComputeInputPriFiles" />
   
   <!-- ═══════════════════════════════════════════════════════════════ -->
   <!-- AUTO-COPY OpenMP DLL from MSVC Redist (if found) -->
@@ -144,7 +165,8 @@
       <Output TaskParameter="CopiedFiles" ItemName="CopiedOpenMP" />
     </Copy>
     
-    <Message Importance="high" Text="[ChiefPilot] ✓ Copied libomp140.x86_64.dll from LLVM" Condition="'@(CopiedOpenMP)' != ''" />
+    <Message Importance="high" Text="[ChiefPilot] Copied libomp140.x86_64.dll from LLVM" Condition="'@(CopiedOpenMP)' != ''" />
+    
     
     <Warning Text="[ChiefPilot] ⚠️ libomp140.x86_64.dll not found. Please manually copy it to the Engine folder from your LLVM installation (C:\Program Files\LLVM\bin\) or from your BitNet build output." Condition="!Exists('$(LLVMPath)') AND !Exists('Engine\libomp140.x86_64.dll')" />
   </Target>

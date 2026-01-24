@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Page
     x:Class="ChiefPilot.Pages.SettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -8,20 +8,18 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <ScrollViewer 
-        VerticalScrollBarVisibility="Auto" 
-        HorizontalScrollBarVisibility="Disabled"
-        VerticalScrollMode="Auto"
-        HorizontalScrollMode="Disabled">
-        <StackPanel Spacing="4" Margin="24,16,24,32" HorizontalAlignment="Stretch">
+
+
+
+
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Spacing="4" Margin="24,16,24,32" HorizontalAlignment="Stretch" MaxWidth="800">
             
-            <!-- Page Header -->
             <TextBlock Text="Settings" Style="{StaticResource TitleTextBlockStyle}" Margin="0,0,0,24"/>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- AI CONFIGURATION SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="AI Configuration" Style="{StaticResource BodyStrongTextBlockStyle}" 
+            <!-- BASIC SETTINGS -->
+            <TextBlock Text="Basic Settings" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"/>
 
             <!-- Bot Name -->
@@ -40,11 +38,11 @@
                         <TextBlock Text="Bot Name" FontWeight="SemiBold"/>
                         <TextBlock Text="Name of your AI assistant" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <TextBox x:Name="BotNameTextBox" Grid.Column="2" Text="ChiefPilot" Width="200" VerticalAlignment="Center"/>
+                    <TextBox x:Name="BotNameTextBox" Grid.Column="2" Width="200" VerticalAlignment="Center" TextChanged="TextBox_TextChanged"/>
                 </Grid>
             </Border>
 
-            <!-- User Name -->
+            <!-- Your Name -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -60,7 +58,7 @@
                         <TextBlock Text="Your Name" FontWeight="SemiBold"/>
                         <TextBlock Text="How the AI should address you" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <TextBox x:Name="UserNameTextBox" Grid.Column="2" Text="User" Width="200" VerticalAlignment="Center"/>
+                    <TextBox x:Name="UserNameTextBox" Grid.Column="2" Width="200" VerticalAlignment="Center" TextChanged="TextBox_TextChanged"/>
                 </Grid>
             </Border>
 
@@ -78,342 +76,15 @@
                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="System Prompt" FontWeight="SemiBold"/>
-                            <TextBlock Text="Instructions that define how the AI behaves" Opacity="0.6" FontSize="12"/>
+                            <TextBlock Text="Instructions that define AI behavior" Opacity="0.6" FontSize="12"/>
                         </StackPanel>
                     </Grid>
                     <TextBox x:Name="SystemPromptTextBox" Margin="36,12,0,0" Height="80" 
-                             TextWrapping="Wrap" AcceptsReturn="True"
-                             Text="You are ChiefPilot, a helpful AI assistant powered by BitNet. Be concise and helpful."/>
+                             TextWrapping="Wrap" AcceptsReturn="True" TextChanged="TextBox_TextChanged"/>
                 </StackPanel>
             </Border>
 
-            <!-- Prompt Template -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8A1;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Prompt Template" FontWeight="SemiBold"/>
-                        <TextBlock Text="Format: system, prompt, history, char" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBox x:Name="PromptTemplateTextBox" Margin="36,12,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Chat History Template -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE81C;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Chat History Template" FontWeight="SemiBold"/>
-                        <TextBlock Text="Format for each message: name, message" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBox x:Name="ChatHistoryTemplateTextBox" Margin="36,12,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Grammar -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE943;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Grammar (GBNF)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Constrain output format (leave empty for free text)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                    </Grid>
-                    <TextBox x:Name="GrammarTextBox" Margin="36,12,0,0" Height="60" 
-                             TextWrapping="Wrap" AcceptsReturn="True" PlaceholderText="Optional: BNF grammar rules..."/>
-                </StackPanel>
-            </Border>
-
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- SAMPLING PARAMETERS SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Sampling Parameters" Style="{StaticResource BodyStrongTextBlockStyle}" 
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
-
-            <!-- Temperature -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9CA;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Temperature (Creativity)" FontWeight="SemiBold"/>
-                            <TextBlock Text="0 = deterministic, 2 = very random" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="TemperatureValue" Grid.Column="2" Text="0.70" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="TemperatureSlider" Minimum="0" Maximum="2" StepFrequency="0.05" Value="0.7" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Top-K -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8C1;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Top-K (Word Choices)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Limit to K most likely next words (0 = disabled)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="TopKValue" Grid.Column="2" Text="40" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="TopKSlider" Minimum="0" Maximum="100" StepFrequency="1" Value="40" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Top-P -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE71D;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Top-P (Nucleus Sampling)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Consider words until probability sum reaches P" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="TopPValue" Grid.Column="2" Text="0.95" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="TopPSlider" Minimum="0" Maximum="1" StepFrequency="0.01" Value="0.95" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Min-P -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE74B;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Min-P (Minimum Probability)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Exclude words below this relative probability" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="MinPValue" Grid.Column="2" Text="0.05" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="MinPSlider" Minimum="0" Maximum="1" StepFrequency="0.01" Value="0.05" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- TFS-Z -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="TFS-Z (Tail Free Sampling)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Remove low probability tail (1 = disabled)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="TfsZValue" Grid.Column="2" Text="1.00" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="TfsZSlider" Minimum="0" Maximum="1" StepFrequency="0.01" Value="1.0" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Typical-P -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9D5;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Typical P (Locally Typical)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Favor typical/expected words (1 = disabled)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="TypicalPValue" Grid.Column="2" Text="1.00" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="TypicalPSlider" Minimum="0" Maximum="1" StepFrequency="0.01" Value="1.0" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- PENALTY SETTINGS SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Repetition Penalties" Style="{StaticResource BodyStrongTextBlockStyle}" 
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
-
-            <!-- Repeat Penalty -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8EE;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Repeat Penalty" FontWeight="SemiBold"/>
-                            <TextBlock Text="Penalize repeated words (1 = no penalty)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="RepeatPenaltyValue" Grid.Column="2" Text="1.10" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="RepeatPenaltySlider" Minimum="1" Maximum="2" StepFrequency="0.05" Value="1.1" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Repeat Last N -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8B1;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Penalty Window (N Tokens)" FontWeight="SemiBold"/>
-                            <TextBlock Text="How many recent tokens to check for repetition" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="RepeatLastNValue" Grid.Column="2" Text="64" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="RepeatLastNSlider" Minimum="0" Maximum="2048" StepFrequency="64" Value="64" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Frequency Penalty -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Frequency Penalty" FontWeight="SemiBold"/>
-                            <TextBlock Text="Reduce probability based on frequency of use" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="FrequencyPenaltyValue" Grid.Column="2" Text="0.00" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="FrequencyPenaltySlider" Minimum="0" Maximum="2" StepFrequency="0.1" Value="0" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Presence Penalty -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Presence Penalty" FontWeight="SemiBold"/>
-                            <TextBlock Text="Penalize tokens that appear at all (encourages new topics)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="PresencePenaltyValue" Grid.Column="2" Text="0.00" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="PresencePenaltySlider" Minimum="0" Maximum="2" StepFrequency="0.1" Value="0" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Penalize Newlines -->
+            <!-- App Theme -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -423,105 +94,22 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE751;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                    <FontIcon Glyph="&#xE790;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Penalize Newlines" FontWeight="SemiBold"/>
-                        <TextBlock Text="Include newline characters in repetition penalty" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="App Theme" FontWeight="SemiBold"/>
+                        <TextBlock Text="Choose light, dark, or system theme" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="PenalizeNewlinesToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
-                </Grid>
-            </Border>
-
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- MIROSTAT SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Mirostat (Adaptive Sampling)" Style="{StaticResource BodyStrongTextBlockStyle}" 
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
-
-            <!-- Mirostat Mode -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Mirostat Mode" FontWeight="SemiBold"/>
-                        <TextBlock Text="Adaptive perplexity control algorithm" Opacity="0.6" FontSize="12"/>
-                    </StackPanel>
-                    <ComboBox x:Name="MirostatModeComboBox" Grid.Column="2" Width="150" VerticalAlignment="Center"
-                              SelectionChanged="ComboBox_SelectionChanged">
-                        <ComboBoxItem Content="Disabled" Tag="0" IsSelected="True"/>
-                        <ComboBoxItem Content="Mirostat v1" Tag="1"/>
-                        <ComboBoxItem Content="Mirostat v2" Tag="2"/>
+                    <ComboBox x:Name="ThemeComboBox" Grid.Column="2" Width="150" VerticalAlignment="Center" SelectionChanged="ThemeComboBox_SelectionChanged">
+                        <ComboBoxItem Content="System Default" Tag="Default"/>
+                        <ComboBoxItem Content="Light" Tag="Light"/>
+                        <ComboBoxItem Content="Dark" Tag="Dark"/>
                     </ComboBox>
                 </Grid>
             </Border>
 
-            <!-- Mirostat Tau -->
-            <Border x:Name="MirostatTauCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9D5;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Mirostat Tau (Target Perplexity)" FontWeight="SemiBold"/>
-                            <TextBlock Text="Controls output diversity (default: 5.0)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="MirostatTauValue" Grid.Column="2" Text="5.00" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="MirostatTauSlider" Minimum="0" Maximum="10" StepFrequency="0.1" Value="5.0" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
 
-            <!-- Mirostat Eta -->
-            <Border x:Name="MirostatEtaCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9D5;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Mirostat Eta (Learning Rate)" FontWeight="SemiBold"/>
-                            <TextBlock Text="How quickly to adjust (default: 0.1)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="MirostatEtaValue" Grid.Column="2" Text="0.10" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="MirostatEtaSlider" Minimum="0" Maximum="1" StepFrequency="0.01" Value="0.1" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- PREDICTIONS & PROBABILITIES SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Predictions &amp; Probabilities" Style="{StaticResource BodyStrongTextBlockStyle}" 
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
-
-            <!-- Show Probabilities -->
+            <!-- App Language -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -531,241 +119,139 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                    <FontIcon Glyph="&#xE774;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Show Token Probabilities" FontWeight="SemiBold"/>
-                        <TextBlock Text="Display probability scores for generated tokens" Opacity="0.6" FontSize="12"/>
+                        <TextBlock x:Name="AppLanguageLabel" Text="App Language" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="AppLanguageDesc" Text="Interface language" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="ShowProbabilitiesToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ComboBox x:Name="AppLanguageComboBox" Grid.Column="2" Width="220" VerticalAlignment="Center" 
+                              SelectionChanged="AppLanguageComboBox_SelectionChanged"/>
                 </Grid>
             </Border>
 
-            <!-- Min Probability -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE9D5;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Min Probability to Show" FontWeight="SemiBold"/>
-                            <TextBlock Text="Only show tokens above this probability threshold" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="MinProbabilityValue" Grid.Column="2" Text="0.00" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="MinProbabilitySlider" Minimum="0" Maximum="1" StepFrequency="0.01" Value="0" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- Predictions Count -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8F4;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Predictions to Generate" FontWeight="SemiBold"/>
-                            <TextBlock Text="Number of tokens to predict (-1 = unlimited)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="PredictionsValue" Grid.Column="2" Text="-1" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="PredictionsSlider" Minimum="-1" Maximum="4096" StepFrequency="1" Value="-1" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
-            </Border>
-
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- PERFORMANCE SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
+            <!-- PERFORMANCE -->
             <TextBlock Text="Performance" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
 
-            <!-- Thread Count -->
+            <!-- CPU Threads -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE950;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="CPU Threads" FontWeight="SemiBold"/>
-                            <TextBlock Text="Threads for inference (Ryzen 7 5700G: 8c/16t)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="ThreadCountValue" Grid.Column="2" Text="8" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="ThreadCountSlider" Minimum="1" Maximum="16" StepFrequency="1" Value="8" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="200"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE950;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="CPU Threads" FontWeight="SemiBold"/>
+                        <TextBlock Text="Number of threads for AI" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ThreadCountValue" Grid.Column="2" Text="8" Width="40" VerticalAlignment="Center"/>
+                    <Slider x:Name="ThreadCountSlider" Grid.Column="3" Minimum="1" Maximum="32" Value="8" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                </Grid>
             </Border>
 
             <!-- Max Response Length -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8F3;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Max Response Length" FontWeight="SemiBold"/>
-                            <TextBlock Text="Maximum tokens per AI response" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="MaxTokensValue" Grid.Column="2" Text="2048" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="MaxTokensSlider" Minimum="256" Maximum="8192" StepFrequency="256" Value="2048" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="200"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE8F4;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="Max Response Length" FontWeight="SemiBold"/>
+                        <TextBlock Text="Maximum tokens in response" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <TextBlock x:Name="MaxTokensValue" Grid.Column="2" Text="2048" Width="50" VerticalAlignment="Center"/>
+                    <Slider x:Name="MaxTokensSlider" Grid.Column="3" Minimum="64" Maximum="8192" Value="2048" StepFrequency="64" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                </Grid>
             </Border>
 
-            <!-- Context Size -->
+            <!-- Context Window -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <StackPanel>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE7B8;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                            <TextBlock Text="Context Window Size" FontWeight="SemiBold"/>
-                            <TextBlock Text="Memory for conversation history (uses RAM)" Opacity="0.6" FontSize="12"/>
-                        </StackPanel>
-                        <TextBlock x:Name="ContextSizeValue" Grid.Column="2" Text="4096" VerticalAlignment="Center" 
-                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold" Width="50"/>
-                    </Grid>
-                    <Slider x:Name="ContextSizeSlider" Minimum="512" Maximum="32768" StepFrequency="512" Value="4096" 
-                            ValueChanged="Slider_ValueChanged" Margin="36,8,0,0"/>
-                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="200"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE81C;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock Text="Context Window Size" FontWeight="SemiBold"/>
+                        <TextBlock Text="Memory for conversation" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <TextBlock x:Name="ContextSizeValue" Grid.Column="2" Text="4096" Width="50" VerticalAlignment="Center"/>
+                    <Slider x:Name="ContextSizeSlider" Grid.Column="3" Minimum="512" Maximum="32768" Value="4096" StepFrequency="512" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                </Grid>
             </Border>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- SYSTEM MONITOR SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
+            <!-- SYSTEM MONITOR -->
             <TextBlock Text="System Monitor" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
 
-            <!-- System Stats Card -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,2">
+                    BorderThickness="1" CornerRadius="8" Padding="20,16" Margin="0,0,0,2">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-
-                    <!-- CPU -->
-                    <StackPanel Grid.Column="0" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE950;" FontFamily="Segoe Fluent Icons" FontSize="24" 
+                    
+                    <!-- CPU Usage -->
+                    <StackPanel HorizontalAlignment="Center" Spacing="4">
+                        <FontIcon Glyph="&#xE7F4;" FontFamily="Segoe Fluent Icons" FontSize="28" 
                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="CPU Usage" HorizontalAlignment="Center" Margin="0,8,0,4" FontSize="12" Opacity="0.7"/>
-                        <TextBlock x:Name="CpuUsageText" Text="0%" HorizontalAlignment="Center" FontWeight="Bold" FontSize="18"/>
-                        <TextBlock x:Name="CpuTempText" Text="--�C" HorizontalAlignment="Center" FontSize="12" Opacity="0.6"/>
+                        <TextBlock Text="CPU Usage" Opacity="0.6" FontSize="11" HorizontalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock x:Name="CpuUsageText" Text="0%" FontSize="20" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock x:Name="CpuTempText" Text="--°C" Opacity="0.5" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
-
-                    <!-- RAM -->
-                    <StackPanel Grid.Column="1" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE964;" FontFamily="Segoe Fluent Icons" FontSize="24" 
+                    
+                    <!-- RAM Usage -->
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="4">
+                        <FontIcon Glyph="&#xE950;" FontFamily="Segoe Fluent Icons" FontSize="28" 
                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="RAM Usage" HorizontalAlignment="Center" Margin="0,8,0,4" FontSize="12" Opacity="0.7"/>
-                        <TextBlock x:Name="RamUsageText" Text="0 GB" HorizontalAlignment="Center" FontWeight="Bold" FontSize="18"/>
-                        <TextBlock x:Name="RamTotalText" Text="/ 64 GB" HorizontalAlignment="Center" FontSize="12" Opacity="0.6"/>
+                        <TextBlock Text="RAM Usage" Opacity="0.6" FontSize="11" HorizontalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock x:Name="RamUsageText" Text="0 GB" FontSize="20" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock x:Name="RamTotalText" Text="/ -- GB" Opacity="0.5" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
-
+                    
                     <!-- GPU / Power -->
-                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE945;" FontFamily="Segoe Fluent Icons" FontSize="24" 
+                    <StackPanel Grid.Column="2" HorizontalAlignment="Center" Spacing="4">
+                        <FontIcon Glyph="&#xE945;" FontFamily="Segoe Fluent Icons" FontSize="28" 
                                   Foreground="{ThemeResource AccentFillColorDefaultBrush}" HorizontalAlignment="Center"/>
-                        <TextBlock Text="GPU / Power" HorizontalAlignment="Center" Margin="0,8,0,4" FontSize="12" Opacity="0.7"/>
-                        <TextBlock x:Name="GpuUsageText" Text="iGPU" HorizontalAlignment="Center" FontWeight="Bold" FontSize="18"/>
-                        <TextBlock x:Name="PowerText" Text="--W" HorizontalAlignment="Center" FontSize="12" Opacity="0.6"/>
+                        <TextBlock Text="GPU / Power" Opacity="0.6" FontSize="11" HorizontalAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
+                            <TextBlock x:Name="GpuText" Text="iGPU" FontSize="20" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock x:Name="PowerText" Text="--W" Opacity="0.5" FontSize="11" HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
-            <!-- Battery Status -->
-            <Border x:Name="BatteryCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2" Visibility="Collapsed">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE83E;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Battery Status" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="BatteryStatusText" Text="Plugged in, charging" Opacity="0.6" FontSize="12"/>
-                    </StackPanel>
-                    <TextBlock x:Name="BatteryPercentText" Grid.Column="2" Text="100%" VerticalAlignment="Center" 
-                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontWeight="SemiBold"/>
-                </Grid>
-            </Border>
-
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- SECURITY SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
+            <!-- SECURITY -->
             <TextBlock Text="Security" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
-
-            <!-- API Key -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE8D7;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="API Key" FontWeight="SemiBold"/>
-                        <TextBlock Text="Optional: For remote server authentication" Opacity="0.6" FontSize="12"/>
-                    </StackPanel>
-                    <PasswordBox x:Name="ApiKeyBox" Grid.Column="2" Width="200" VerticalAlignment="Center" 
-                                 PlaceholderText="Enter API key..."/>
-                </Grid>
-            </Border>
 
             <!-- Password Protection -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
@@ -781,14 +267,13 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Password Protection" FontWeight="SemiBold"/>
-                        <TextBlock Text="Require password to access the app" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Require password to access" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="PasswordProtectionToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="PasswordProtectionToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- User Management -->
+            <!-- User Profiles -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -802,16 +287,37 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="User Profiles" FontWeight="SemiBold"/>
-                        <TextBlock Text="Manage multiple user profiles and settings" Opacity="0.6" FontSize="12"/>
+                        <TextBlock x:Name="CurrentUserText" Text="Manage multiple users" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <Button Grid.Column="2" Content="Manage" VerticalAlignment="Center"/>
+                    <Button x:Name="ManageUsersButton" Grid.Column="2" Content="Manage Users" Click="ManageUsersButton_Click" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- ADVANCED FEATURES SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Advanced Features" Style="{StaticResource BodyStrongTextBlockStyle}" 
+            <!-- Data Storage -->
+            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
+                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <FontIcon Glyph="&#xE8B7;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                                  Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                            <TextBlock Text="Data Storage Location" FontWeight="SemiBold"/>
+                            <TextBlock Text="Where settings are saved" Opacity="0.6" FontSize="12"/>
+                        </StackPanel>
+                        <Button x:Name="BrowseDataPathButton" Grid.Column="2" Content="Browse..." Click="BrowseDataPathButton_Click" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBox x:Name="DataStoragePathTextBox" Margin="36,12,0,0" PlaceholderText="Default location" TextChanged="TextBox_TextChanged"/>
+                </StackPanel>
+            </Border>
+
+            <!-- APPLICATION FEATURES -->
+            <TextBlock Text="Application Features" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
 
             <!-- Image Upload -->
@@ -824,14 +330,13 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE91B;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                    <FontIcon Glyph="&#xE8B9;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Image Upload" FontWeight="SemiBold"/>
-                        <TextBlock Text="Allow uploading images for vision analysis" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Send images for analysis" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="ImageUploadToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="ImageUploadToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -849,10 +354,9 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="File Upload" FontWeight="SemiBold"/>
-                        <TextBlock Text="Allow uploading documents for context" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Send documents for context" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="FileUploadToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="FileUploadToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -867,13 +371,12 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE756;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                              Foreground="{ThemeResource SystemFillColorCautionBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Terminal Access" FontWeight="SemiBold"/>
-                        <TextBlock Text="Allow AI to execute terminal commands (?? Use carefully)" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Allow AI to run commands" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="TerminalAccessToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="TerminalAccessToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -888,20 +391,17 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <FontIcon Glyph="&#xE7F4;" FontFamily="Segoe Fluent Icons" FontSize="20" 
-                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                              Foreground="{ThemeResource SystemFillColorCautionBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Screen &amp; Window Access" FontWeight="SemiBold"/>
-                        <TextBlock Text="Allow AI to view screen and control apps (?? Use carefully)" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Screen Access" FontWeight="SemiBold"/>
+                        <TextBlock Text="Allow AI to view screen" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="ScreenAccessToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="ScreenAccessToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- VOICE & LANGUAGE SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Voice &amp; Language" Style="{StaticResource BodyStrongTextBlockStyle}" 
+            <!-- VOICE AND LANGUAGE -->
+            <TextBlock Text="Voice and Language" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
 
             <!-- Voice Activation -->
@@ -918,14 +418,13 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Voice Activation" FontWeight="SemiBold"/>
-                        <TextBlock Text="Wake word: 'Hey ChiefPilot'" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Wake word detection" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="VoiceActivationToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="VoiceActivationToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- Speech-to-Text -->
+            <!-- Speech to Text -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -935,18 +434,17 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE720;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                    <FontIcon Glyph="&#xE1D6;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Speech-to-Text (STT)" FontWeight="SemiBold"/>
-                        <TextBlock Text="Convert your voice to text input" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Speech to Text" FontWeight="SemiBold"/>
+                        <TextBlock Text="Voice input" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="SpeechToTextToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="SpeechToTextToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- Text-to-Speech -->
+            <!-- Text to Speech -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -959,15 +457,14 @@
                     <FontIcon Glyph="&#xE767;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Text-to-Speech (TTS)" FontWeight="SemiBold"/>
-                        <TextBlock Text="AI responds with natural voice" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Text to Speech" FontWeight="SemiBold"/>
+                        <TextBlock Text="AI voice responses" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="TextToSpeechToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="TextToSpeechToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- Seamless Conversation -->
+            <!-- Seamless Voice -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -980,15 +477,14 @@
                     <FontIcon Glyph="&#xE913;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="Seamless Voice Conversation" FontWeight="SemiBold"/>
-                        <TextBlock Text="Continuous voice chat like a phone call" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Seamless Voice Interaction" FontWeight="SemiBold"/>
+                        <TextBlock Text="Continuous conversation mode" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="SeamlessVoiceToggle" Grid.Column="2" IsOn="False" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="SeamlessVoiceToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- Language Selection -->
+            <!-- Language -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -998,31 +494,25 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE774;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                    <FontIcon Glyph="&#xE12B;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Language" FontWeight="SemiBold"/>
-                        <TextBlock Text="Select your preferred language" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Voice language" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ComboBox x:Name="LanguageComboBox" Grid.Column="2" Width="180" VerticalAlignment="Center"
-                              SelectionChanged="ComboBox_SelectionChanged">
-                        <ComboBoxItem Content="???? English" Tag="en-US" IsSelected="True"/>
-                        <ComboBoxItem Content="???? ????? (Bangla)" Tag="bn-BD"/>
-                        <ComboBoxItem Content="???? ????? (Hindi)" Tag="hi-IN"/>
-                        <ComboBoxItem Content="???? ???? (Urdu)" Tag="ur-PK"/>
-                        <ComboBoxItem Content="???? ??????? (Arabic)" Tag="ar-SA"/>
-                        <ComboBoxItem Content="???? ?? (Chinese)" Tag="zh-CN"/>
-                        <ComboBoxItem Content="???? Deutsch (German)" Tag="de-DE"/>
-                        <ComboBoxItem Content="???? ??????? (Russian)" Tag="ru-RU"/>
-                        <ComboBoxItem Content="???? Fran�ais (French)" Tag="fr-FR"/>
-                        <ComboBoxItem Content="???? Espa�ol (Spanish)" Tag="es-ES"/>
+                    <ComboBox x:Name="LanguageComboBox" Grid.Column="2" Width="150" VerticalAlignment="Center" SelectionChanged="ComboBox_SelectionChanged">
+                        <ComboBoxItem Content="English (US)" Tag="en-US"/>
+                        <ComboBoxItem Content="English (UK)" Tag="en-GB"/>
+                        <ComboBoxItem Content="Spanish" Tag="es-ES"/>
+                        <ComboBoxItem Content="French" Tag="fr-FR"/>
+                        <ComboBoxItem Content="German" Tag="de-DE"/>
+                        <ComboBoxItem Content="Japanese" Tag="ja-JP"/>
+                        <ComboBoxItem Content="Chinese" Tag="zh-CN"/>
                     </ComboBox>
                 </Grid>
             </Border>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- SERVER CONNECTION SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
+            <!-- SERVER CONNECTION -->
             <TextBlock Text="Server Connection" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
 
@@ -1040,14 +530,13 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Server URL" FontWeight="SemiBold"/>
-                        <TextBlock Text="BitNet llama-server endpoint" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="AI server address" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <TextBox x:Name="ServerUrlTextBox" Grid.Column="2" Text="http://127.0.0.1:9999" 
-                             Width="200" VerticalAlignment="Center"/>
+                    <TextBox x:Name="ServerUrlTextBox" Grid.Column="2" Width="250" VerticalAlignment="Center" TextChanged="TextBox_TextChanged"/>
                 </Grid>
             </Border>
 
-            <!-- Default Port -->
+            <!-- Use Default Port -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -1061,19 +550,13 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock Text="Use Default Port (9999)" FontWeight="SemiBold"/>
-                        <TextBlock Text="Automatically connect to localhost:9999" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="Standard server port" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ToggleSwitch x:Name="DefaultPortToggle" Grid.Column="2" IsOn="True" OnContent="" OffContent="" 
-                                  Toggled="Toggle_Toggled" VerticalAlignment="Center" Margin="0,0,-8,0"/>
+                    <ToggleSwitch x:Name="DefaultPortToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- APPEARANCE SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <TextBlock Text="Appearance" Style="{StaticResource BodyStrongTextBlockStyle}" 
-                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
-
+            <!-- API Key -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
@@ -1083,61 +566,316 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE790;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                    <FontIcon Glyph="&#xE8D7;" FontFamily="Segoe Fluent Icons" FontSize="20" 
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
-                        <TextBlock Text="App Theme" FontWeight="SemiBold"/>
-                        <TextBlock Text="Choose your preferred color mode" Opacity="0.6" FontSize="12"/>
+                        <TextBlock Text="API Key" FontWeight="SemiBold"/>
+                        <TextBlock Text="For external LLM" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
-                    <ComboBox x:Name="ThemeComboBox" Grid.Column="2" Width="150" VerticalAlignment="Center"
-                              SelectionChanged="ThemeComboBox_SelectionChanged">
-                        <ComboBoxItem Content="System Default" Tag="Default" IsSelected="True"/>
-                        <ComboBoxItem Content="Light" Tag="Light"/>
-                        <ComboBoxItem Content="Dark" Tag="Dark"/>
-                    </ComboBox>
+                    <PasswordBox x:Name="ApiKeyBox" Grid.Column="2" Width="200" PlaceholderText="Enter API key..." VerticalAlignment="Center" PasswordChanged="PasswordBox_PasswordChanged"/>
                 </Grid>
             </Border>
 
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
-            <!-- ABOUT SECTION -->
-            <!-- ??????????????????????????????????????????????????????????????????????????????? -->
+            <!-- DEVELOPER OPTIONS -->
+            <Expander Header="Developer Options" Margin="0,20,0,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="4" Margin="0,8,0,0">
+
+                    <TextBlock Text="Sampling Parameters" FontWeight="SemiBold" Margin="0,0,0,8" Opacity="0.8"/>
+
+                    <!-- Temperature -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Temperature" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TemperatureValue" Grid.Column="1" Text="0.70" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="TemperatureSlider" Grid.Column="2" Minimum="0" Maximum="2" Value="0.7" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Top-K -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Top-K" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TopKValue" Grid.Column="1" Text="40" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="TopKSlider" Grid.Column="2" Minimum="1" Maximum="100" Value="40" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Top-P -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Top-P" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TopPValue" Grid.Column="1" Text="0.95" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="TopPSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="0.95" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Min-P -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Min-P" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="MinPValue" Grid.Column="1" Text="0.05" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="MinPSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="0.05" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- TFS-Z -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="TFS-Z" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TfsZValue" Grid.Column="1" Text="1.00" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="TfsZSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="1.0" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Typical-P -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Typical-P" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TypicalPValue" Grid.Column="1" Text="1.00" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="TypicalPSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="1.0" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="Repetition Penalties" FontWeight="SemiBold" Margin="0,16,0,8" Opacity="0.8"/>
+
+                    <!-- Repeat Penalty -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Repeat Penalty" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="RepeatPenaltyValue" Grid.Column="1" Text="1.10" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="RepeatPenaltySlider" Grid.Column="2" Minimum="1" Maximum="2" Value="1.1" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Repeat Last N -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Repeat Last N" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="RepeatLastNValue" Grid.Column="1" Text="64" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="RepeatLastNSlider" Grid.Column="2" Minimum="0" Maximum="512" Value="64" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Frequency Penalty -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Frequency Penalty" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="FrequencyPenaltyValue" Grid.Column="1" Text="0.00" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="FrequencyPenaltySlider" Grid.Column="2" Minimum="0" Maximum="2" Value="0" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Presence Penalty -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Presence Penalty" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="PresencePenaltyValue" Grid.Column="1" Text="0.00" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="PresencePenaltySlider" Grid.Column="2" Minimum="0" Maximum="2" Value="0" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Penalize Newlines -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Penalize Newlines" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <ToggleSwitch x:Name="PenalizeNewlinesToggle" Grid.Column="1" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="Mirostat" FontWeight="SemiBold" Margin="0,16,0,8" Opacity="0.8"/>
+
+                    <!-- Mirostat Mode -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Mirostat Mode" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="MirostatModeComboBox" Grid.Column="1" Width="150" VerticalAlignment="Center" SelectionChanged="ComboBox_SelectionChanged">
+                                <ComboBoxItem Content="Disabled" Tag="0"/>
+                                <ComboBoxItem Content="Mirostat 1" Tag="1"/>
+                                <ComboBoxItem Content="Mirostat 2" Tag="2"/>
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+
+                    <!-- Mirostat Tau -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Mirostat Tau" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="MirostatTauValue" Grid.Column="1" Text="5.00" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="MirostatTauSlider" Grid.Column="2" Minimum="0" Maximum="10" Value="5" StepFrequency="0.1" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Mirostat Eta -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Mirostat Eta" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="MirostatEtaValue" Grid.Column="1" Text="0.10" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="MirostatEtaSlider" Grid.Column="2" Minimum="0" Maximum="1" Value="0.1" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <TextBlock Text="Advanced Templates" FontWeight="SemiBold" Margin="0,16,0,8" Opacity="0.8"/>
+
+                    <!-- Prompt Template -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <StackPanel>
+                            <TextBlock Text="Prompt Template" FontWeight="SemiBold"/>
+                            <TextBox x:Name="PromptTemplateTextBox" Margin="0,8,0,0" Height="60" TextWrapping="Wrap" AcceptsReturn="True" TextChanged="TextBox_TextChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Chat History Template -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <StackPanel>
+                            <TextBlock Text="Chat History Template" FontWeight="SemiBold"/>
+                            <TextBox x:Name="ChatHistoryTemplateTextBox" Margin="0,8,0,0" TextChanged="TextBox_TextChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Grammar -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <StackPanel>
+                            <TextBlock Text="Grammar (GBNF)" FontWeight="SemiBold"/>
+                            <TextBox x:Name="GrammarTextBox" Margin="0,8,0,0" Height="60" TextWrapping="Wrap" AcceptsReturn="True" PlaceholderText="Leave empty for no constraint" TextChanged="TextBox_TextChanged"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Predictions -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Predictions (-1 = unlimited)" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="PredictionsValue" Grid.Column="1" Text="-1" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="PredictionsSlider" Grid.Column="2" Minimum="-1" Maximum="4096" Value="-1" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Show Probabilities -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Show Token Probabilities" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <ToggleSwitch x:Name="ShowProbabilitiesToggle" Grid.Column="1" OnContent="" OffContent="" Toggled="Toggle_Toggled" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Min Probability -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="200"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Min Probability Display" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="MinProbabilityValue" Grid.Column="1" Text="0.00" Width="50" VerticalAlignment="Center"/>
+                            <Slider x:Name="MinProbabilitySlider" Grid.Column="2" Minimum="0" Maximum="1" Value="0" StepFrequency="0.01" VerticalAlignment="Center" ValueChanged="Slider_ValueChanged"/>
+                        </Grid>
+                    </Border>
+
+                </StackPanel>
+            </Expander>
+
+            <!-- ABOUT -->
             <TextBlock Text="About" Style="{StaticResource BodyStrongTextBlockStyle}" 
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
 
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
-                    BorderThickness="1" CornerRadius="8" Padding="16">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE99A;" FontFamily="Segoe Fluent Icons" FontSize="40" 
-                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="4">
-                        <TextBlock Text="ChiefPilot" Style="{StaticResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Text="Version 1.0.0" Opacity="0.6"/>
-                        <TextBlock Text="Local AI Assistant powered by BitNet b1.58 2B4T" Opacity="0.6" TextWrapping="Wrap"/>
-                        <TextBlock Text="Privacy-first, offline AI running on your CPU" Opacity="0.5" FontSize="12" Margin="0,4,0,0"/>
+                    BorderThickness="1" CornerRadius="8" Padding="20" Margin="0,0,0,2">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <FontIcon Glyph="&#xE99A;" FontFamily="Segoe Fluent Icons" FontSize="48" Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="ChiefPilot" Style="{StaticResource SubtitleTextBlockStyle}" FontWeight="Bold"/>
+                            <TextBlock Text="Version 1.0.0" Opacity="0.6"/>
+                            <TextBlock Text="Local AI powered by BitNet b1.58 2B4T" Opacity="0.6" FontSize="12"/>
+                        </StackPanel>
                     </StackPanel>
-                </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/amzmihon/ChiefPilot"/>
+                        <HyperlinkButton Content="Documentation" NavigateUri="https://github.com/amzmihon/ChiefPilot#readme"/>
+                        <HyperlinkButton Content="Report Issue" NavigateUri="https://github.com/amzmihon/ChiefPilot/issues"/>
+                    </StackPanel>
+                    <TextBlock Text="Built with .NET 9, WinUI 3, GitHub Copilot" Opacity="0.5" FontSize="11"/>
+                    <TextBlock Text="2024-2025 amzmihon. MIT License." Opacity="0.5" FontSize="11"/>
+                </StackPanel>
             </Border>
-
-            <!-- Developer Credit -->
-            <StackPanel HorizontalAlignment="Center" Margin="0,24,0,0">
-                <TextBlock Text="Developed with ❤️ by" 
-                           HorizontalAlignment="Center" 
-                           Opacity="0.5" 
-                           FontSize="12"/>
-                <TextBlock Text="amzmihon" 
-                           HorizontalAlignment="Center" 
-                           FontWeight="SemiBold"
-                           Foreground="{ThemeResource AccentFillColorDefaultBrush}"
-                           FontSize="14"/>
-            </StackPanel>
-
-            <!-- Bottom spacing -->
-            <Border Height="32"/>
 
         </StackPanel>
     </ScrollViewer>

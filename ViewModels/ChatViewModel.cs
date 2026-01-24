@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Management;
 using ChiefPilot.Models;
+using ChiefPilot.Services;
 
 namespace ChiefPilot.ViewModels;
 
@@ -72,8 +73,15 @@ public class ChatViewModel : INotifyPropertyChanged
     public ObservableCollection<ChatMessageViewModel> Messages { get; } = new();
     
     private readonly List<ChatMessage> _conversationHistory = new();
+    private readonly ChatHistoryService _historyService;
+    private string? _currentSessionId;
 
     public event PropertyChangedEventHandler? PropertyChanged;
+    
+    /// <summary>
+    /// Current session ID for history tracking
+    /// </summary>
+    public string? CurrentSessionId => _currentSessionId;
 
     protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
     {
@@ -82,6 +90,8 @@ public class ChatViewModel : INotifyPropertyChanged
 
     public ChatViewModel()
     {
+        _historyService = App.ChatHistoryService;
+        
         // Add welcome message
         AddWelcomeMessage();
     }
@@ -90,7 +100,7 @@ public class ChatViewModel : INotifyPropertyChanged
     {
         var cpuName = GetCpuName();
         var welcomeMessage = new ChatMessageViewModel(
-            "?? Welcome to ChiefPilot!\n\n" +
+            "Welcome to ChiefPilot!\n\n" +
             $"I'm your local AI assistant powered by BitNet b1.58 2B4T running on your {cpuName}.\n\n" +
             "Type a message below to start chatting!",
             "assistant");
@@ -122,16 +132,28 @@ public class ChatViewModel : INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(userMessage)) return;
 
+        // Create session if this is the first message
+        if (_currentSessionId == null)
+        {
+            var session = _historyService.CreateSession();
+            _currentSessionId = session.Id;
+        }
+
         // Add user message to UI
         var userViewModel = new ChatMessageViewModel(userMessage, "user");
         Messages.Add(userViewModel);
         
         // Add to history
-        _conversationHistory.Add(new ChatMessage 
+        var userChatMessage = new ChatMessage 
         { 
             Role = "user", 
-            Content = userMessage 
-        });
+            Content = userMessage,
+            Timestamp = DateTime.Now
+        };
+        _conversationHistory.Add(userChatMessage);
+        
+        // Save to persistent history
+        _historyService.AddMessageToSession(_currentSessionId, userChatMessage);
 
         try
         {
@@ -145,17 +167,22 @@ public class ChatViewModel : INotifyPropertyChanged
             Messages.Add(assistantViewModel);
             
             // Add to history
-            _conversationHistory.Add(new ChatMessage 
+            var assistantChatMessage = new ChatMessage 
             { 
                 Role = "assistant", 
-                Content = response 
-            });
+                Content = response,
+                Timestamp = DateTime.Now
+            };
+            _conversationHistory.Add(assistantChatMessage);
+            
+            // Save to persistent history
+            _historyService.AddMessageToSession(_currentSessionId, assistantChatMessage);
         }
         catch (Exception ex)
         {
             // Show error as system message
             var errorViewModel = new ChatMessageViewModel(
-                $"?? Error: {ex.Message}", 
+                $"Error: {ex.Message}", 
                 "assistant");
             Messages.Add(errorViewModel);
         }
@@ -165,6 +192,39 @@ public class ChatViewModel : INotifyPropertyChanged
     {
         Messages.Clear();
         _conversationHistory.Clear();
+        _currentSessionId = null; // Start fresh session on next message
         AddWelcomeMessage();
+    }
+
+    /// <summary>
+    /// Start a new chat session
+    /// </summary>
+    public void StartNewSession()
+    {
+        ClearConversation();
+    }
+
+    /// <summary>
+    /// Load a previous chat session
+    /// </summary>
+    public void LoadSession(string sessionId)
+    {
+        var session = _historyService.GetSession(sessionId);
+        if (session == null) return;
+
+        Messages.Clear();
+        _conversationHistory.Clear();
+        _currentSessionId = sessionId;
+
+        // Add welcome message first
+        AddWelcomeMessage();
+
+        // Load all messages from session
+        foreach (var message in session.Messages)
+        {
+            var viewModel = ChatMessageViewModel.FromModel(message);
+            Messages.Add(viewModel);
+            _conversationHistory.Add(message);
+        }
     }
 }

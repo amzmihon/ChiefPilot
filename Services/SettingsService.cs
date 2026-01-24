@@ -4,11 +4,13 @@ namespace ChiefPilot.Services;
 
 /// <summary>
 /// Service for managing application settings including all AI parameters
+/// Supports per-user settings when UserService is active
 /// </summary>
 public class SettingsService
 {
-    private readonly string _settingsPath;
+    private string _settingsPath;
     private AppSettings _settings;
+    private string _currentUserId = "";
 
     // Server Settings
     public string ServerUrl { get => _settings.ServerUrl; set => _settings.ServerUrl = value; }
@@ -57,6 +59,15 @@ public class SettingsService
     // Appearance
     public string Theme { get => _settings.Theme; set => _settings.Theme = value; }
     public string Language { get => _settings.Language; set => _settings.Language = value; }
+    
+    /// <summary>
+    /// Application UI Language (for localization)
+    /// </summary>
+    public string AppLanguage 
+    { 
+        get => _settings.AppLanguage ?? "English"; 
+        set => _settings.AppLanguage = value; 
+    }
 
     // Security
     public bool PasswordProtection { get => _settings.PasswordProtection; set => _settings.PasswordProtection = value; }
@@ -81,15 +92,54 @@ public class SettingsService
     public double MinProbability { get => _settings.MinProbability; set => _settings.MinProbability = Math.Clamp(value, 0.0, 1.0); }
     public int ProbabilityCount { get => _settings.ProbabilityCount; set => _settings.ProbabilityCount = Math.Clamp(value, 1, 20); }
 
+    // Data Storage Settings
+    public string DataStoragePath { get => _settings.DataStoragePath; set => _settings.DataStoragePath = value; }
+
     public SettingsService()
     {
-        var appDataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "ChiefPilot");
-        
+        var appDataPath = GetDefaultAppDataPath();
         Directory.CreateDirectory(appDataPath);
         _settingsPath = Path.Combine(appDataPath, "settings.json");
-        
+        _settings = Load();
+    }
+
+    /// <summary>
+    /// Get the default app data path
+    /// </summary>
+    public static string GetDefaultAppDataPath()
+    {
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ChiefPilot");
+    }
+
+    /// <summary>
+    /// Get the current data storage path (custom or default)
+    /// </summary>
+    public string GetDataStoragePath()
+    {
+        if (!string.IsNullOrEmpty(_settings.DataStoragePath) && Directory.Exists(_settings.DataStoragePath))
+            return _settings.DataStoragePath;
+        return GetDefaultAppDataPath();
+    }
+
+    /// <summary>
+    /// Load settings for a specific user
+    /// </summary>
+    public void LoadForUser(string userId, string userDataPath)
+    {
+        _currentUserId = userId;
+        _settingsPath = Path.Combine(userDataPath, "settings.json");
+        _settings = Load();
+    }
+
+    /// <summary>
+    /// Reset to default (non-user) settings path
+    /// </summary>
+    public void ResetToDefault()
+    {
+        _currentUserId = "";
+        _settingsPath = Path.Combine(GetDefaultAppDataPath(), "settings.json");
         _settings = Load();
     }
 
@@ -112,6 +162,11 @@ public class SettingsService
     {
         try
         {
+            // Ensure directory exists
+            var dir = Path.GetDirectoryName(_settingsPath);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+            
             var json = JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(_settingsPath, json);
         }
@@ -119,6 +174,51 @@ public class SettingsService
     }
 
     public AppSettings GetSettings() => _settings;
+
+    /// <summary>
+    /// Reset all settings to defaults
+    /// </summary>
+    public void ResetToDefaults()
+    {
+        _settings = new AppSettings();
+        Save();
+    }
+
+    /// <summary>
+    /// Export settings to a file
+    /// </summary>
+    public void ExportSettings(string filePath)
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(_settings, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(filePath, json);
+        }
+        catch { }
+    }
+
+    /// <summary>
+    /// Import settings from a file
+    /// </summary>
+    public bool ImportSettings(string filePath)
+    {
+        try
+        {
+            if (File.Exists(filePath))
+            {
+                var json = File.ReadAllText(filePath);
+                var imported = JsonSerializer.Deserialize<AppSettings>(json);
+                if (imported != null)
+                {
+                    _settings = imported;
+                    Save();
+                    return true;
+                }
+            }
+        }
+        catch { }
+        return false;
+    }
 }
 
 /// <summary>
@@ -173,6 +273,7 @@ public class AppSettings
     // Appearance
     public string Theme { get; set; } = "Default";
     public string Language { get; set; } = "en-US";
+    public string AppLanguage { get; set; } = "English"; // UI Language for localization
 
     // Security
     public bool PasswordProtection { get; set; } = false;
@@ -196,4 +297,7 @@ public class AppSettings
     // Probability Settings
     public double MinProbability { get; set; } = 0.0;
     public int ProbabilityCount { get; set; } = 5;
+
+    // Data Storage Settings
+    public string DataStoragePath { get; set; } = "";
 }

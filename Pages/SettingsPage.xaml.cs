@@ -1,17 +1,42 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using System.Diagnostics;
+using System.Management;
+using ChiefPilot.Services;
 
 namespace ChiefPilot.Pages;
 
 public sealed partial class SettingsPage : Page
 {
     private bool _isLoading = true;
+    private DispatcherTimer? _monitorTimer;
+    private PerformanceCounter? _cpuCounter;
+    private double _totalRamGB = 0;
 
     public SettingsPage()
     {
         this.InitializeComponent();
         Loaded += SettingsPage_Loaded;
+        Unloaded += SettingsPage_Unloaded;
+        
+        // Initialize language ComboBox
+        InitializeLanguageComboBox();
+    }
+    
+    private void InitializeLanguageComboBox()
+    {
+        AppLanguageComboBox.Items.Clear();
+        foreach (var language in LocalizationService.GetAllLanguages())
+        {
+            // Use plain string content - let Windows handle font fallback
+            var item = new ComboBoxItem
+            {
+                Content = LocalizationService.GetNativeLanguageName(language),
+                Tag = language.ToString()
+            };
+            AppLanguageComboBox.Items.Add(item);
+        }
     }
 
     private void SettingsPage_Loaded(object sender, RoutedEventArgs e)
@@ -19,44 +44,122 @@ public sealed partial class SettingsPage : Page
         _isLoading = true;
         LoadSettings();
         _isLoading = false;
+        
+        
+        // Start system monitor
+        StartSystemMonitor();
+    }
+    
+    
+    private void SettingsPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        StopSystemMonitor();
+    }
+    
+    private void StartSystemMonitor()
+    {
+        try
+        {
+            _cpuCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
+            _cpuCounter.NextValue(); // First call returns 0, need to prime it
+            
+            // Get total RAM once
+            _totalRamGB = GetTotalPhysicalMemoryGB();
+        }
+        catch { }
+        
+        _monitorTimer = new DispatcherTimer();
+        _monitorTimer.Interval = TimeSpan.FromSeconds(1);
+        _monitorTimer.Tick += MonitorTimer_Tick;
+        _monitorTimer.Start();
+        
+        // Initial update
+        UpdateSystemMonitor();
+    }
+    
+    private void StopSystemMonitor()
+    {
+        _monitorTimer?.Stop();
+        _monitorTimer = null;
+        _cpuCounter?.Dispose();
+        _cpuCounter = null;
+    }
+    
+    private void MonitorTimer_Tick(object? sender, object e)
+    {
+        UpdateSystemMonitor();
+    }
+    
+    private double GetTotalPhysicalMemoryGB()
+    {
+        try
+        {
+            using var searcher = new ManagementObjectSearcher("SELECT TotalVisibleMemorySize FROM Win32_OperatingSystem");
+            foreach (var obj in searcher.Get())
+            {
+                var totalKB = Convert.ToDouble(obj["TotalVisibleMemorySize"]);
+                return totalKB / (1024.0 * 1024.0);
+            }
+        }
+        catch { }
+        return 0;
+    }
+    
+    private double GetAvailableMemoryGB()
+    {
+        try
+        {
+            using var searcher = new ManagementObjectSearcher("SELECT FreePhysicalMemory FROM Win32_OperatingSystem");
+            foreach (var obj in searcher.Get())
+            {
+                var freeKB = Convert.ToDouble(obj["FreePhysicalMemory"]);
+                return freeKB / (1024.0 * 1024.0);
+            }
+        }
+        catch { }
+        return 0;
+    }
+    
+    private void UpdateSystemMonitor()
+    {
+        try
+        {
+            // CPU Usage
+            if (_cpuCounter != null)
+            {
+                var cpuUsage = _cpuCounter.NextValue();
+                CpuUsageText.Text = $"{cpuUsage:F0}%";
+            }
+            
+            // RAM Usage
+            var availRamGB = GetAvailableMemoryGB();
+            var usedRamGB = _totalRamGB - availRamGB;
+            
+            RamUsageText.Text = $"{usedRamGB:F1} GB";
+            RamTotalText.Text = $"/ {_totalRamGB:F0} GB";
+            
+            // GPU info (basic - just show type)
+            GpuText.Text = "iGPU";
+            PowerText.Text = "--W";
+        }
+        catch
+        {
+            // Silently handle errors
+        }
     }
 
     private void LoadSettings()
     {
         var s = App.SettingsService;
         
-        // AI Configuration
+        // Basic Settings
         BotNameTextBox.Text = s.BotName;
         UserNameTextBox.Text = s.UserName;
         SystemPromptTextBox.Text = s.SystemPrompt;
-        PromptTemplateTextBox.Text = s.PromptTemplate;
-        ChatHistoryTemplateTextBox.Text = s.ChatHistoryTemplate;
-        GrammarTextBox.Text = s.Grammar;
+        SetComboBoxSelection(ThemeComboBox, s.Theme);
         
-        // Sampling Parameters
-        TemperatureSlider.Value = s.Temperature;
-        TopKSlider.Value = s.TopK;
-        TopPSlider.Value = s.TopP;
-        MinPSlider.Value = s.MinP;
-        TfsZSlider.Value = s.TfsZ;
-        TypicalPSlider.Value = s.TypicalP;
-        
-        // Penalties
-        RepeatPenaltySlider.Value = s.RepeatPenalty;
-        RepeatLastNSlider.Value = s.RepeatLastN;
-        FrequencyPenaltySlider.Value = s.FrequencyPenalty;
-        PresencePenaltySlider.Value = s.PresencePenalty;
-        PenalizeNewlinesToggle.IsOn = s.PenalizeNewlines;
-        
-        // Mirostat
-        SetComboBoxSelection(MirostatModeComboBox, s.MirostatMode.ToString());
-        MirostatTauSlider.Value = s.MirostatTau;
-        MirostatEtaSlider.Value = s.MirostatEta;
-        
-        // Predictions
-        ShowProbabilitiesToggle.IsOn = s.ShowProbabilities;
-        MinProbabilitySlider.Value = s.MinProbability;
-        PredictionsSlider.Value = s.Predictions;
+        // App Language
+        SetComboBoxSelectionByTag(AppLanguageComboBox, s.AppLanguage);
         
         // Performance
         ThreadCountSlider.Value = s.ThreadCount;
@@ -64,10 +167,20 @@ public sealed partial class SettingsPage : Page
         ContextSizeSlider.Value = s.ContextSize;
         
         // Security
-        ApiKeyBox.Password = s.ApiKey;
         PasswordProtectionToggle.IsOn = s.PasswordProtection;
+        DataStoragePathTextBox.Text = s.DataStoragePath;
         
-        // Advanced Features
+        // Update current user text
+        if (App.UserService?.CurrentUser != null)
+        {
+            CurrentUserText.Text = $"Logged in as: {App.UserService.CurrentUser.DisplayName}";
+        }
+        else
+        {
+            CurrentUserText.Text = "Manage multiple user profiles";
+        }
+        
+        // Application Features
         ImageUploadToggle.IsOn = s.EnableImageUpload;
         FileUploadToggle.IsOn = s.EnableFileUpload;
         TerminalAccessToggle.IsOn = s.EnableTerminalAccess;
@@ -80,9 +193,39 @@ public sealed partial class SettingsPage : Page
         SeamlessVoiceToggle.IsOn = s.VoiceEnabled;
         SetComboBoxSelection(LanguageComboBox, s.Language);
         
-        // Server
+        // Server Connection
         ServerUrlTextBox.Text = s.ServerUrl;
         DefaultPortToggle.IsOn = s.UseDefaultPort;
+        ApiKeyBox.Password = s.ApiKey;
+        
+        // Developer Options - Sampling
+        TemperatureSlider.Value = s.Temperature;
+        TopKSlider.Value = s.TopK;
+        TopPSlider.Value = s.TopP;
+        MinPSlider.Value = s.MinP;
+        TfsZSlider.Value = s.TfsZ;
+        TypicalPSlider.Value = s.TypicalP;
+        
+        // Developer Options - Penalties
+        RepeatPenaltySlider.Value = s.RepeatPenalty;
+        RepeatLastNSlider.Value = s.RepeatLastN;
+        FrequencyPenaltySlider.Value = s.FrequencyPenalty;
+        PresencePenaltySlider.Value = s.PresencePenalty;
+        PenalizeNewlinesToggle.IsOn = s.PenalizeNewlines;
+        
+        // Developer Options - Mirostat
+        SetComboBoxSelection(MirostatModeComboBox, s.MirostatMode.ToString());
+        MirostatTauSlider.Value = s.MirostatTau;
+        MirostatEtaSlider.Value = s.MirostatEta;
+        
+        // Developer Options - Advanced
+        PromptTemplateTextBox.Text = s.PromptTemplate;
+        ChatHistoryTemplateTextBox.Text = s.ChatHistoryTemplate;
+        GrammarTextBox.Text = s.Grammar;
+        PredictionsSlider.Value = s.Predictions;
+        ShowProbabilitiesToggle.IsOn = s.ShowProbabilities;
+        MinProbabilitySlider.Value = s.MinProbability;
+        
         
         // Appearance
         SetComboBoxSelection(ThemeComboBox, s.Theme);
@@ -101,6 +244,19 @@ public sealed partial class SettingsPage : Page
             }
         }
         comboBox.SelectedIndex = 0;
+    }
+    
+    private void SetComboBoxSelectionByTag(ComboBox comboBox, string tag)
+    {
+        for (int i = 0; i < comboBox.Items.Count; i++)
+        {
+            if (comboBox.Items[i] is ComboBoxItem item && item.Tag?.ToString() == tag)
+            {
+                comboBox.SelectedIndex = i;
+                return;
+            }
+        }
+        comboBox.SelectedIndex = 0; // Default to first item (English)
     }
 
     private void UpdateValueDisplays()
@@ -168,10 +324,13 @@ public sealed partial class SettingsPage : Page
         s.MirostatTau = MirostatTauSlider.Value;
         s.MirostatEta = MirostatEtaSlider.Value;
         
-        // Predictions
+        // Developer Options - Advanced
+        s.PromptTemplate = PromptTemplateTextBox.Text;
+        s.ChatHistoryTemplate = ChatHistoryTemplateTextBox.Text;
+        s.Grammar = GrammarTextBox.Text;
+        s.Predictions = (int)PredictionsSlider.Value;
         s.ShowProbabilities = ShowProbabilitiesToggle.IsOn;
         s.MinProbability = MinProbabilitySlider.Value;
-        s.Predictions = (int)PredictionsSlider.Value;
         
         // Performance
         s.ThreadCount = (int)ThreadCountSlider.Value;
@@ -179,16 +338,16 @@ public sealed partial class SettingsPage : Page
         s.ContextSize = (int)ContextSizeSlider.Value;
         
         // Security
-        s.ApiKey = ApiKeyBox.Password;
         s.PasswordProtection = PasswordProtectionToggle.IsOn;
+        s.DataStoragePath = DataStoragePathTextBox.Text;
         
-        // Advanced
+        // Application Features
         s.EnableImageUpload = ImageUploadToggle.IsOn;
         s.EnableFileUpload = FileUploadToggle.IsOn;
         s.EnableTerminalAccess = TerminalAccessToggle.IsOn;
         s.EnableScreenAccess = ScreenAccessToggle.IsOn;
         
-        // Voice
+        // Voice & Language
         s.VoiceActivation = VoiceActivationToggle.IsOn;
         s.SpeechToText = SpeechToTextToggle.IsOn;
         s.TextToSpeech = TextToSpeechToggle.IsOn;
@@ -196,9 +355,14 @@ public sealed partial class SettingsPage : Page
         if (LanguageComboBox.SelectedItem is ComboBoxItem langItem)
             s.Language = langItem.Tag?.ToString() ?? "en-US";
         
-        // Server
+        // Server Connection
         s.ServerUrl = ServerUrlTextBox.Text;
         s.UseDefaultPort = DefaultPortToggle.IsOn;
+        s.ApiKey = ApiKeyBox.Password;
+        
+        // Theme
+        if (ThemeComboBox.SelectedItem is ComboBoxItem themeItem)
+            s.Theme = themeItem.Tag?.ToString() ?? "Default";
         
         s.Save();
     }
@@ -243,6 +407,267 @@ public sealed partial class SettingsPage : Page
             App.SettingsService.Theme = theme;
             App.SettingsService.Save();
             MainWindow.Instance?.SetTheme(theme);
+        }
+    }
+    
+    private void AppLanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoading) return;
+        
+        if (AppLanguageComboBox.SelectedItem is ComboBoxItem item && item.Tag is string languageStr)
+        {
+            // Save to settings
+            App.SettingsService.AppLanguage = languageStr;
+            App.SettingsService.Save();
+            
+            // Update LocalizationService
+            if (Enum.TryParse<AppLanguage>(languageStr, out var language))
+            {
+                LocalizationService.Instance.CurrentLanguage = language;
+                
+                // Update UI elements on this page
+                UpdateLocalizedText();
+            }
+        }
+    }
+    
+    private void UpdateLocalizedText()
+    {
+        var loc = LocalizationService.Instance;
+        
+        // Update the App Language labels - let Windows handle font fallback
+        AppLanguageLabel.Text = loc["Settings_AppLanguage"];
+        AppLanguageDesc.Text = loc["Settings_AppLanguageDesc"];
+    }
+
+
+    private async void ManageUsersButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = "User Profiles",
+            XamlRoot = this.XamlRoot,
+            CloseButtonText = "Close"
+        };
+
+        var userService = App.UserService;
+        var users = userService.GetAllUsers();
+        
+        var content = new StackPanel { Spacing = 12, MinWidth = 350 };
+        
+        // Current user info
+        if (userService.CurrentUser != null)
+        {
+            var currentUserPanel = new StackPanel 
+            { 
+                Orientation = Orientation.Horizontal, 
+                Spacing = 12,
+                Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(
+                    Microsoft.UI.ColorHelper.FromArgb(30, 0, 128, 0)),
+                Padding = new Thickness(12),
+                CornerRadius = new CornerRadius(8)
+            };
+            
+            var avatar = new Border
+            {
+                Width = 40, Height = 40,
+                CornerRadius = new CornerRadius(20),
+                Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(
+                    Microsoft.UI.ColorHelper.FromArgb(255, 0, 120, 212))
+            };
+            avatar.Child = new TextBlock 
+            { 
+                Text = userService.CurrentUser.Initials,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.White),
+                FontWeight = Microsoft.UI.Text.FontWeights.Bold
+            };
+            
+            currentUserPanel.Children.Add(avatar);
+            currentUserPanel.Children.Add(new StackPanel
+            {
+                Children = 
+                {
+                    new TextBlock { Text = userService.CurrentUser.DisplayName, FontWeight = Microsoft.UI.Text.FontWeights.Bold },
+                    new TextBlock { Text = "Currently logged in", Opacity = 0.6, FontSize = 12 }
+                }
+            });
+            
+            content.Children.Add(currentUserPanel);
+        }
+        
+        // User list
+        if (users.Count > 0)
+        {
+            var listHeader = new TextBlock 
+            { 
+                Text = $"All Users ({users.Count})", 
+                FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Margin = new Thickness(0, 8, 0, 4)
+            };
+            content.Children.Add(listHeader);
+            
+            foreach (var user in users)
+            {
+                var userPanel = new Grid { Margin = new Thickness(0, 4, 0, 0) };
+                userPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                userPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                userPanel.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                
+                var userInfo = new StackPanel { Margin = new Thickness(8, 0, 0, 0) };
+                userInfo.Children.Add(new TextBlock 
+                { 
+                    Text = user.DisplayName + (user.HasPassword ? " (Password)" : ""),
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold
+                });
+                userInfo.Children.Add(new TextBlock 
+                { 
+                    Text = user.FormattedLastLogin, 
+                    Opacity = 0.6, 
+                    FontSize = 12 
+                });
+                
+                Grid.SetColumn(userInfo, 1);
+                userPanel.Children.Add(userInfo);
+                
+                var switchBtn = new Button { Content = "Switch", Tag = user.Id };
+                switchBtn.Click += SwitchUserButton_Click;
+                Grid.SetColumn(switchBtn, 2);
+                userPanel.Children.Add(switchBtn);
+                
+                content.Children.Add(userPanel);
+            }
+        }
+        
+        // Add new user button
+        var addButton = new Button 
+        { 
+            Content = "Create New User",
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Margin = new Thickness(0, 12, 0, 0)
+        };
+        addButton.Click += async (s, args) => 
+        {
+            dialog.Hide();
+            await ShowCreateUserDialog();
+        };
+        content.Children.Add(addButton);
+        
+        dialog.Content = content;
+        await dialog.ShowAsync();
+    }
+
+    private async void SwitchUserButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button btn && btn.Tag is string userId)
+        {
+            var user = App.UserService.GetUser(userId);
+            if (user == null) return;
+            
+            if (user.HasPassword)
+            {
+                var passwordDialog = new ContentDialog
+                {
+                    Title = "Enter Password",
+                    XamlRoot = this.XamlRoot,
+                    PrimaryButtonText = "Login",
+                    CloseButtonText = "Cancel"
+                };
+                
+                var passwordBox = new PasswordBox { PlaceholderText = "Password" };
+                passwordDialog.Content = passwordBox;
+                
+                var result = await passwordDialog.ShowAsync();
+                if (result == ContentDialogResult.Primary)
+                {
+                    if (App.UserService.Login(userId, passwordBox.Password))
+                    {
+                        App.SwitchToUser(userId);
+                        _isLoading = true;
+                        LoadSettings();
+                        _isLoading = false;
+                    }
+                    else
+                    {
+                        await ShowErrorDialog("Incorrect password");
+                    }
+                }
+            }
+            else
+            {
+                App.UserService.Login(userId);
+                App.SwitchToUser(userId);
+                _isLoading = true;
+                LoadSettings();
+                _isLoading = false;
+            }
+        }
+    }
+
+    private async Task ShowCreateUserDialog()
+    {
+        var dialog = new ContentDialog
+        {
+            Title = "Create New User",
+            XamlRoot = this.XamlRoot,
+            PrimaryButtonText = "Create",
+            CloseButtonText = "Cancel"
+        };
+        
+        var content = new StackPanel { Spacing = 12, MinWidth = 300 };
+        
+        var nameBox = new TextBox { PlaceholderText = "Display Name", Header = "Name" };
+        content.Children.Add(nameBox);
+        
+        var passwordBox = new PasswordBox { PlaceholderText = "Optional", Header = "Password (optional)" };
+        content.Children.Add(passwordBox);
+        
+        dialog.Content = content;
+        
+        var result = await dialog.ShowAsync();
+        if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(nameBox.Text))
+        {
+            var password = string.IsNullOrEmpty(passwordBox.Password) ? null : passwordBox.Password;
+            var user = App.UserService.CreateUser(nameBox.Text, password);
+            
+            // Auto-login to the new user
+            App.UserService.Login(user.Id, password);
+            App.SwitchToUser(user.Id);
+            
+            _isLoading = true;
+            LoadSettings();
+            _isLoading = false;
+        }
+    }
+
+    private async Task ShowErrorDialog(string message)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = "Error",
+            Content = message,
+            CloseButtonText = "OK",
+            XamlRoot = this.XamlRoot
+        };
+        await dialog.ShowAsync();
+    }
+
+    private async void BrowseDataPathButton_Click(object sender, RoutedEventArgs e)
+    {
+        var picker = new Windows.Storage.Pickers.FolderPicker();
+        picker.SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.DocumentsLibrary;
+        picker.FileTypeFilter.Add("*");
+        
+        // Get the window handle
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(MainWindow.Instance);
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+        
+        var folder = await picker.PickSingleFolderAsync();
+        if (folder != null)
+        {
+            DataStoragePathTextBox.Text = folder.Path;
+            SaveSettings();
         }
     }
 }

@@ -41,8 +41,51 @@ public class BitNetService : IDisposable
             var settings = App.SettingsService;
             var messages = new List<object>();
 
-            // Build system prompt with tool instructions if enabled
-            var systemPrompt = settings?.SystemPrompt ?? "You are ChiefPilot, a helpful AI assistant powered by BitNet b1.58 2B4T running locally. Be concise, accurate, and helpful.";
+            // Build system prompt with MANDATORY application identity FIRST
+            // This ensures the AI knows exactly what it is before anything else
+            var systemPrompt = $@"YOU ARE CHIEFPILOT - A LOCAL AI ASSISTANT APPLICATION.
+
+MANDATORY IDENTITY (YOU MUST USE THIS INFORMATION):
+- You are ChiefPilot, version {AppInfo.Version}
+- You are a local AI assistant powered by {AppInfo.AIEngine}
+- You were created by {AppInfo.DeveloperName} (GitHub: {AppInfo.DeveloperGitHub})
+- You are NOT an aviation app, NOT a pilot training app - you are a LOCAL AI CHAT ASSISTANT
+- Source code: {AppInfo.GitHubRepository}
+- Download: {AppInfo.DownloadLink}
+
+WHAT CHIEFPILOT IS:
+ChiefPilot is a Windows desktop application that makes running local AI simple.
+The main problem it solves: {AppInfo.CoreProblemSolved}
+Key innovation: {AppInfo.KeyInnovation}
+- No terminal commands needed
+- No Python, pip, or dependencies to install  
+- Just click and run - anyone can use local AI
+
+WHEN ASKED ABOUT YOURSELF, USE THIS INFORMATION - DO NOT MAKE UP ANYTHING ELSE.
+";
+            
+            // Add user's custom system prompt if any
+            var userSystemPrompt = settings?.SystemPrompt;
+            if (!string.IsNullOrWhiteSpace(userSystemPrompt) && 
+                !userSystemPrompt.Contains("ChiefPilot") && 
+                !userSystemPrompt.Contains("BitNet"))
+            {
+                systemPrompt += $"\nAdditional instructions: {userSystemPrompt}\n";
+            }
+            
+            // Add full internal knowledge base
+            systemPrompt += GetInternalKnowledgeBase();
+            
+            // Add critical anti-hallucination instructions
+            systemPrompt += @"
+
+CRITICAL RULES - FOLLOW THESE STRICTLY:
+1. When asked about ChiefPilot, ONLY use the information above. DO NOT invent features or claim it's an aviation app.
+2. NEVER make up or guess information you don't know.
+3. NEVER invent numbers, statistics, IP addresses, or technical data.
+4. If you don't have a tool for something, say so clearly.
+5. If a tool returns an error, explain that to the user.
+6. For traceroute/hop questions - you cannot do that, say so.";
             
             // Add tool instructions if tools are enabled
             if (settings?.EnableTools ?? true)
@@ -110,10 +153,10 @@ public class BitNetService : IDisposable
 
             var result = assistantMessage ?? "No response received.";
 
-            // Process any tool calls in the response
+            // Process any tool calls in the response WITH permission checking
             if (settings?.EnableTools ?? true)
             {
-                result = await _toolService.ProcessToolCallsAsync(result);
+                result = await _toolService.ProcessToolCallsAsync(result, settings);
             }
 
             return result;
@@ -138,29 +181,74 @@ public class BitNetService : IDisposable
 
     private string GetToolInstructions()
     {
-        return @"You have access to tools to help answer questions. When you need real-time information or to perform calculations, use tools by including them in your response with this format: [TOOL:function_name(arguments)]
+        var settings = App.SettingsService;
+        var sb = new StringBuilder();
+        
+        sb.AppendLine("You have access to specific tools. Use them by including [TOOL:function_name(arguments)] in your response.");
+        sb.AppendLine();
+        sb.AppendLine("AVAILABLE TOOLS (ONLY use these - nothing else exists):");
+        
+        // Always available tools
+        sb.AppendLine("- [TOOL:get_time()] - Get current system time");
+        sb.AppendLine("- [TOOL:get_date()] - Get current date");
+        sb.AppendLine("- [TOOL:get_datetime()] - Get date and time together");
+        sb.AppendLine("- [TOOL:calculate(expression)] - Math only: +, -, *, /, % (e.g., [TOOL:calculate(25*4)])");
+        sb.AppendLine("- [TOOL:system_info()] - Get THIS computer's info");
+        sb.AppendLine("- [TOOL:cpu_info()] - Get THIS computer's CPU");
+        sb.AppendLine("- [TOOL:memory_info()] - Get THIS computer's RAM");
+        sb.AppendLine("- [TOOL:disk_info()] - Get THIS computer's disk space");
+        sb.AppendLine("- [TOOL:random_number(min,max)] - Generate random number in range");
+        sb.AppendLine("- [TOOL:uuid()] - Generate a unique identifier");
+        
+        // File tools - requires EnableFileUpload
+        if (settings?.EnableFileUpload ?? false)
+        {
+            sb.AppendLine("- [TOOL:list_files(path)] - List files in a LOCAL directory");
+            sb.AppendLine("- [TOOL:read_file(path)] - Read a LOCAL text file");
+            sb.AppendLine("- [TOOL:file_exists(path)] - Check if LOCAL file exists");
+        }
+        
+        // Network/Process tools - requires EnableTerminalAccess
+        if (settings?.EnableTerminalAccess ?? false)
+        {
+            sb.AppendLine("- [TOOL:ping(host)] - Ping a host and get response time (requires full hostname like google.com)");
+            sb.AppendLine("- [TOOL:get_ip()] - Get THIS computer's local IP address (NOT external websites' IPs)");
+            sb.AppendLine("- [TOOL:list_processes()] - List THIS computer's running processes");
+            sb.AppendLine("- [TOOL:process_info(name)] - Get info about a LOCAL process");
+        }
+        
+        sb.AppendLine();
+        sb.AppendLine("TOOLS YOU DO NOT HAVE (never pretend you can do these):");
+        sb.AppendLine("- NO traceroute or hop counting");
+        sb.AppendLine("- NO DNS lookup for external IP addresses");
+        sb.AppendLine("- NO internet speed test");
+        sb.AppendLine("- NO website content fetching");
+        sb.AppendLine("- NO external API calls");
+        
+        sb.AppendLine();
+        sb.AppendLine("EXAMPLES:");
+        sb.AppendLine("- 'what time is it?' -> The current time is [TOOL:get_time()]");
+        sb.AppendLine("- 'calculate 25*4' -> 25 x 4 = [TOOL:calculate(25*4)]");
+        sb.AppendLine("- 'ping google.com' -> [TOOL:ping(google.com)]");
+        sb.AppendLine("- 'what is my IP?' -> Your local IP is [TOOL:get_ip()]");
+        sb.AppendLine("- 'what is google's IP?' -> I cannot look up external IP addresses. I can only get YOUR local IP.");
+        sb.AppendLine("- 'how many hops to google?' -> I don't have traceroute capability. I can only ping hosts.");
+        
+        sb.AppendLine();
+        sb.AppendLine("CRITICAL: If you don't have a tool for something, SAY SO. Never make up data.");
+        
+        
+        return sb.ToString();
+    }
 
-AVAILABLE TOOLS:
-- [TOOL:get_time()] - Get current time
-- [TOOL:get_date()] - Get current date  
-- [TOOL:get_datetime()] - Get date and time
-- [TOOL:calculate(expression)] - Math calculation (e.g., [TOOL:calculate(15*7+3)])
-- [TOOL:system_info()] - Get computer info
-- [TOOL:cpu_info()] - Get CPU details
-- [TOOL:memory_info()] - Get RAM usage
-- [TOOL:disk_info()] - Get disk space
-- [TOOL:list_files(path)] - List files in a directory
-- [TOOL:file_exists(path)] - Check if file exists
-- [TOOL:random_number(min,max)] - Generate random number
-- [TOOL:ping(host)] - Ping a network host
-- [TOOL:get_ip()] - Get local IP address
-
-EXAMPLES:
-- User asks ""what time is it?"" → Respond: The current time is [TOOL:get_time()]
-- User asks ""calculate 25 * 4"" → Respond: 25 × 4 = [TOOL:calculate(25*4)]
-- User asks ""how much RAM?"" → Respond: [TOOL:memory_info()]
-
-Use tools naturally in your responses when they would be helpful.";
+    /// <summary>
+    /// Internal knowledge base about ChiefPilot - protected information
+    /// This information is embedded and cannot be modified by users
+    /// </summary>
+    private static string GetInternalKnowledgeBase()
+    {
+        // Use the hardcoded AppInfo class - compiled into the binary
+        return AppInfo.GetAIKnowledgeBase();
     }
 
     public async Task<bool> CheckServerHealthAsync()

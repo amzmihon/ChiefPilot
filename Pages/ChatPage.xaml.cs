@@ -84,6 +84,12 @@ public sealed partial class ChatPage : Page
         
         // Always refresh feature visibility when navigating to this page
         UpdateFeatureButtonsVisibility();
+        
+        // Check if we're loading a specific session from history
+        if (e.Parameter is string sessionId && !string.IsNullOrEmpty(sessionId))
+        {
+            ViewModel.LoadSession(sessionId);
+        }
     }
 
     private async void ChatPage_Loaded(object sender, RoutedEventArgs e)

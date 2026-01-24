@@ -14,11 +14,16 @@ public partial class App : Application
     private Window? _mainWindow;
     private static Process? _serverProcess;
     private static EngineManager? _engineManager;
+    private static ChatHistoryService? _chatHistoryService;
+    private static UserService? _userService;
     
     // Global services accessible throughout the app
     public static BitNetService BitNetService { get; private set; } = null!;
     public static SettingsService SettingsService { get; private set; } = null!;
     public static EngineManager EngineManager => _engineManager ??= new EngineManager();
+    public static ChatHistoryService ChatHistoryService => _chatHistoryService ??= new ChatHistoryService();
+    public static UserService UserService => _userService ??= new UserService();
+    public static LocalizationService Localization => LocalizationService.Instance;
 
     public App()
     {
@@ -29,14 +34,35 @@ public partial class App : Application
     protected override async void OnLaunched(LaunchActivatedEventArgs args)
     {
         // Initialize services
+        _userService = new UserService();
         SettingsService = new SettingsService();
         BitNetService = new BitNetService(SettingsService.ServerUrl);
         _engineManager = new EngineManager();
+        _chatHistoryService = new ChatHistoryService();
+        
+        // Initialize localization from saved settings
+        if (Enum.TryParse<AppLanguage>(SettingsService.AppLanguage, out var savedLanguage))
+        {
+            LocalizationService.Instance.CurrentLanguage = savedLanguage;
+        }
         
         // Create and activate main window first (needed for ContentDialog)
         _mainWindow = new MainWindow();
         _mainWindow.Closed += MainWindow_Closed;
         _mainWindow.Activate();
+        
+        // Auto-login last user if available
+        var lastUserId = _userService.GetLastUserId();
+        if (!string.IsNullOrEmpty(lastUserId))
+        {
+            var lastUser = _userService.GetUser(lastUserId);
+            if (lastUser != null && !lastUser.HasPassword)
+            {
+                // Auto-login user without password
+                _userService.Login(lastUserId);
+                SwitchToUser(lastUserId);
+            }
+        }
         
         // Validate engine dependencies before starting
         var validation = _engineManager.ValidateEngineDependencies();
@@ -51,6 +77,23 @@ public partial class App : Application
             // All good - start the BitNet server
             StartBitNetServer();
         }
+    }
+
+    /// <summary>
+    /// Switch to a specific user's settings and history
+    /// </summary>
+    public static void SwitchToUser(string userId)
+    {
+        var user = UserService.GetUser(userId);
+        if (user == null) return;
+        
+        var userDataPath = UserService.CurrentUserDataPath;
+        
+        // Reload settings for this user
+        SettingsService.LoadForUser(userId, userDataPath);
+        
+        // Reload chat history for this user
+        ChatHistoryService.LoadForUser(userDataPath);
     }
 
     /// <summary>

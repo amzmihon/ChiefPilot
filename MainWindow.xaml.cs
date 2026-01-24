@@ -38,8 +38,62 @@ public sealed partial class MainWindow : Window
         // Apply saved theme
         ApplySavedTheme();
         
+        // Subscribe to language changes
+        LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
+        UpdateLocalizedUI();
+        
         // Initialize server health check
         _ = CheckServerHealthAsync();
+    }
+    
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        // Update UI on the dispatcher thread
+        DispatcherQueue.TryEnqueue(() => UpdateLocalizedUI());
+    }
+    
+    private void UpdateLocalizedUI()
+    {
+        var loc = LocalizationService.Instance;
+        
+        // Update navigation items - use plain strings and let Windows handle font fallback
+        foreach (var item in NavView.MenuItems)
+        {
+            if (item is NavigationViewItem navItem)
+            {
+                var tag = navItem.Tag?.ToString();
+                navItem.Content = tag switch
+                {
+                    "chat" => loc["Nav_Chat"],
+                    "history" => loc["Nav_History"],
+                    _ => navItem.Content
+                };
+            }
+        }
+        
+        foreach (var item in NavView.FooterMenuItems)
+        {
+            if (item is NavigationViewItem navItem)
+            {
+                var tag = navItem.Tag?.ToString();
+                navItem.Content = tag switch
+                {
+                    "server" => loc["Nav_Server"],
+                    _ => navItem.Content
+                };
+            }
+        }
+        
+        // Update Settings item in NavigationView
+        if (NavView.SettingsItem is NavigationViewItem settingsItem)
+        {
+            settingsItem.Content = loc["Nav_Settings"];
+        }
+        
+        // Update status text
+        StatusText.Text = StatusText.Text == "Connected" || StatusText.Text == loc["Common_Connected"]
+            ? loc["Common_Connected"]
+            : loc["Common_Disconnected"];
     }
 
     private bool TrySetMicaBackdrop()

@@ -8,17 +8,140 @@
     mc:Ignorable="d"
     Background="Transparent">
 
-    <Grid Padding="32,24">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+    <Grid Padding="24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <StackPanel Grid.Column="0">
+                <TextBlock Text="Chat History" 
+                           Style="{StaticResource TitleTextBlockStyle}"
+                           FontWeight="SemiBold"/>
+                <TextBlock x:Name="SessionCountText"
+                           Text="0 conversations" 
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Margin="0,4,0,0"/>
+            </StackPanel>
+            
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="NewChatButton" 
+                        Click="NewChatButton_Click"
+                        Style="{StaticResource AccentButtonStyle}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon Glyph="&#xE710;" FontFamily="Segoe Fluent Icons" FontSize="14"/>
+                        <TextBlock Text="New Chat"/>
+                    </StackPanel>
+                </Button>
+                
+                <Button x:Name="ClearAllButton" 
+                        Click="ClearAllButton_Click"
+                        ToolTipService.ToolTip="Clear all history">
+                    <FontIcon Glyph="&#xE74D;" FontFamily="Segoe Fluent Icons" FontSize="14"/>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- History List -->
+        <ListView x:Name="HistoryListView"
+                  Grid.Row="1"
+                  ItemsSource="{x:Bind Sessions, Mode=OneWay}"
+                  SelectionMode="Single"
+                  IsItemClickEnabled="True"
+                  ItemClick="HistoryListView_ItemClick">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Grid Padding="12" Margin="0,4" 
+                          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                          CornerRadius="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Title -->
+                        <TextBlock Grid.Row="0" Grid.Column="0"
+                                   Text="{Binding Title}"
+                                   Style="{StaticResource BodyStrongTextBlockStyle}"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxLines="1"/>
+                        
+                        <!-- Date -->
+                        <TextBlock Grid.Row="0" Grid.Column="1"
+                                   Text="{Binding FormattedDate}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Center"/>
+
+                        <!-- Preview -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                   Text="{Binding Preview}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxLines="2"
+                                   Margin="0,4,0,0"/>
+
+                        <!-- Message count and actions -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                    Orientation="Horizontal" 
+                                    Spacing="12"
+                                    Margin="0,8,0,0">
+                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}">
+                                <Run Text="{Binding MessageCount}"/>
+                                <Run Text="messages"/>
+                            </TextBlock>
+                            
+                            <Button Tag="{Binding Id}"
+                                    Click="DeleteSessionButton_Click"
+                                    Background="Transparent"
+                                    Padding="4"
+                                    ToolTipService.ToolTip="Delete conversation">
+                                <FontIcon Glyph="&#xE74D;" FontFamily="Segoe Fluent Icons" FontSize="12"
+                                          Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Empty State -->
+        <StackPanel x:Name="EmptyState"
+                    Grid.Row="1"
+                    VerticalAlignment="Center" 
+                    HorizontalAlignment="Center" 
+                    Spacing="16"
+                    Visibility="Collapsed">
             <FontIcon Glyph="&#xE81C;" FontFamily="Segoe Fluent Icons" FontSize="64" 
                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-            <TextBlock Text="Chat History" 
-                       Style="{StaticResource TitleTextBlockStyle}"
+            <TextBlock Text="No conversations yet" 
+                       Style="{StaticResource SubtitleTextBlockStyle}"
                        HorizontalAlignment="Center"/>
-            <TextBlock Text="Your conversation history will appear here" 
+            <TextBlock Text="Start a new chat and your conversations will appear here" 
                        Style="{StaticResource BodyTextBlockStyle}"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                       HorizontalAlignment="Center"/>
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"/>
+            <Button Content="Start New Chat" 
+                    Click="NewChatButton_Click"
+                    Style="{StaticResource AccentButtonStyle}"
+                    HorizontalAlignment="Center"
+                    Margin="0,8,0,0"/>
         </StackPanel>
     </Grid>
 </Page>
