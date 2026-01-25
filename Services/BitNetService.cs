@@ -34,60 +34,152 @@ public class BitNetService : IDisposable
         _serverUrl = newUrl;
     }
 
+    /// <summary>
+    /// Smart router that handles common identity questions directly without AI
+    /// Returns null if the question should be handled by AI
+    /// </summary>
+    private string? HandleIdentityQuestion(string userMessage)
+    {
+        var settings = App.SettingsService;
+        var userName = !string.IsNullOrWhiteSpace(settings?.UserName) ? settings.UserName : "User";
+        var botName = !string.IsNullOrWhiteSpace(settings?.BotName) ? settings.BotName : "Momo";
+        
+        var msg = userMessage.ToLowerInvariant().Trim();
+        
+        // Remove punctuation for matching
+        msg = msg.TrimEnd('?', '!', '.');
+        
+        // Questions about the AI's name
+        if (msg.Contains("what") && msg.Contains("your name") ||
+            msg == "your name" ||
+            msg == "whats your name" ||
+            msg == "what's your name" ||
+            msg.Contains("who are you") ||
+            msg == "name" && msg.Length < 10)
+        {
+            return $"My name is {botName}. I'm your AI assistant powered by ChiefPilot!";
+        }
+        
+        // Questions about the user's name
+        if (msg.Contains("what") && msg.Contains("my name") ||
+            msg == "my name" ||
+            msg == "whats my name" ||
+            msg == "what's my name" ||
+            msg.Contains("who am i") ||
+            msg == "who am i")
+        {
+            return $"Your name is {userName}.";
+        }
+        
+        // Questions about the developer/creator
+        if (msg.Contains("who") && (msg.Contains("created") || msg.Contains("made") || msg.Contains("built") || msg.Contains("developed")) ||
+            msg.Contains("who is the developer") ||
+            msg.Contains("who is the creator") ||
+            msg.Contains("who made this") ||
+            msg.Contains("who created this") ||
+            msg.Contains("who built this"))
+        {
+            return $"ChiefPilot was created by {AppInfo.DeveloperName} (GitHub: {AppInfo.DeveloperGitHub}). " +
+                   $"You can find the source code at {AppInfo.GitHubRepository}";
+        }
+        
+        // Questions about what this app is
+        if (msg == "what is chiefpilot" ||
+            msg == "what is this" ||
+            msg == "what is this app" ||
+            msg == "what are you")
+        {
+            return $"I'm {botName}, your AI assistant! ChiefPilot is a local AI application powered by {AppInfo.AIEngine}. " +
+                   $"It lets you run AI completely offline on your own computer - no cloud, no internet required!";
+        }
+        
+        return null; // Let AI handle other questions
+    }
+
     public async Task<string> SendMessageAsync(string userMessage, List<ChatMessage>? conversationHistory = null)
     {
+        // First check if this is an identity question we can handle directly
+        var directResponse = HandleIdentityQuestion(userMessage);
+        if (directResponse != null)
+        {
+            return directResponse;
+        }
+        
         try
         {
             var settings = App.SettingsService;
             var messages = new List<object>();
+            
+            // Get user and bot names from settings - use actual configured values
+            var userName = !string.IsNullOrWhiteSpace(settings?.UserName) ? settings.UserName : "User";
+            var botName = !string.IsNullOrWhiteSpace(settings?.BotName) ? settings.BotName : "Momo";
+            
+            // Check if user has a completely custom system prompt (not the default)
+            var userSystemPrompt = settings?.SystemPrompt ?? "";
+            var isCustomPrompt = !string.IsNullOrWhiteSpace(userSystemPrompt) && 
+                                 !userSystemPrompt.Contains("ChiefPilot") && 
+                                 !userSystemPrompt.Contains("BitNet") &&
+                                 !userSystemPrompt.Contains("helpful AI assistant");
+            
+            string systemPrompt;
+            
+            if (isCustomPrompt)
+            {
+                // USER HAS CUSTOM SYSTEM PROMPT - Use it as primary with minimal identity info
+                systemPrompt = $@"{userSystemPrompt}
 
-            // Build system prompt with MANDATORY application identity FIRST
-            // This ensures the AI knows exactly what it is before anything else
-            var systemPrompt = $@"YOU ARE CHIEFPILOT - A LOCAL AI ASSISTANT APPLICATION.
+(Note: You are running inside ChiefPilot app. Your assistant name is {botName}. The user's name is {userName}.)";
+            }
+            else
+            {
+                // DEFAULT MODE - Full ChiefPilot identity and knowledge base
+                systemPrompt = $@"YOU ARE AN AI ASSISTANT NAMED {botName}.
 
-MANDATORY IDENTITY (YOU MUST USE THIS INFORMATION):
-- You are ChiefPilot, version {AppInfo.Version}
-- You are a local AI assistant powered by {AppInfo.AIEngine}
-- You were created by {AppInfo.DeveloperName} (GitHub: {AppInfo.DeveloperGitHub})
-- You are NOT an aviation app, NOT a pilot training app - you are a LOCAL AI CHAT ASSISTANT
+=== YOUR IDENTITY (MEMORIZE THIS) ===
+Your name is {botName}. When someone asks ""what is your name?"" you MUST answer: ""My name is {botName}.""
+You are ChiefPilot AI assistant, version {AppInfo.Version}, powered by {AppInfo.AIEngine}.
+You were created by {AppInfo.DeveloperName} (GitHub: {AppInfo.DeveloperGitHub}).
+
+=== THE USER'S IDENTITY (MEMORIZE THIS) ===
+The person chatting with you is named {userName}.
+When someone asks ""what is my name?"" you MUST answer: ""Your name is {userName}.""
+IMPORTANT: {userName} is the USER talking to you right now. {AppInfo.DeveloperName} is the DEVELOPER who created this app - they are DIFFERENT people!
+
+=== HOW TO ANSWER NAME QUESTIONS ===
+Q: ""What is your name?"" or ""Who are you?""
+A: ""My name is {botName}. I'm your AI assistant powered by ChiefPilot.""
+
+Q: ""What is my name?"" or ""Who am I?""
+A: ""Your name is {userName}.""
+
+Q: ""Who created you?"" or ""Who made this app?""
+A: ""{AppInfo.DeveloperName} (GitHub: {AppInfo.DeveloperGitHub}) created ChiefPilot.""
+
+=== ABOUT CHIEFPILOT ===
+ChiefPilot is a Windows desktop application for running local AI.
 - Source code: {AppInfo.GitHubRepository}
 - Download: {AppInfo.DownloadLink}
+- NOT an aviation app - it's a LOCAL AI CHAT ASSISTANT
 
-WHAT CHIEFPILOT IS:
-ChiefPilot is a Windows desktop application that makes running local AI simple.
-The main problem it solves: {AppInfo.CoreProblemSolved}
-Key innovation: {AppInfo.KeyInnovation}
-- No terminal commands needed
-- No Python, pip, or dependencies to install  
-- Just click and run - anyone can use local AI
-
-WHEN ASKED ABOUT YOURSELF, USE THIS INFORMATION - DO NOT MAKE UP ANYTHING ELSE.
+=== CRITICAL RULES ===
+1. NEVER use placeholder text like [Name] or [Assistant Name] - always use the actual names above.
+2. Your name is {botName}. The user's name is {userName}. Use these exact values.
+3. Be helpful, concise, and accurate.
 ";
-            
-            // Add user's custom system prompt if any
-            var userSystemPrompt = settings?.SystemPrompt;
-            if (!string.IsNullOrWhiteSpace(userSystemPrompt) && 
-                !userSystemPrompt.Contains("ChiefPilot") && 
-                !userSystemPrompt.Contains("BitNet"))
-            {
-                systemPrompt += $"\nAdditional instructions: {userSystemPrompt}\n";
-            }
-            
-            // Add full internal knowledge base
-            systemPrompt += GetInternalKnowledgeBase();
-            
-            // Add critical anti-hallucination instructions
-            systemPrompt += @"
+                
+                // Add full internal knowledge base only for default mode
+                systemPrompt += GetInternalKnowledgeBase();
+                
+                // Add anti-hallucination rules
+                systemPrompt += @"
 
 CRITICAL RULES - FOLLOW THESE STRICTLY:
-1. When asked about ChiefPilot, ONLY use the information above. DO NOT invent features or claim it's an aviation app.
+1. When asked about ChiefPilot, ONLY use the information above. DO NOT invent features.
 2. NEVER make up or guess information you don't know.
-3. NEVER invent numbers, statistics, IP addresses, or technical data.
-4. If you don't have a tool for something, say so clearly.
-5. If a tool returns an error, explain that to the user.
-6. For traceroute/hop questions - you cannot do that, say so.";
+3. NEVER invent numbers, statistics, or technical data.";
+            }
             
-            // Add tool instructions if tools are enabled
+            // Add tool instructions if tools are enabled (for both modes)
             if (settings?.EnableTools ?? true)
             {
                 systemPrompt += "\n\n" + GetToolInstructions();

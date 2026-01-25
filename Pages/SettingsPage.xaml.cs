@@ -45,6 +45,12 @@ public sealed partial class SettingsPage : Page
         LoadSettings();
         _isLoading = false;
         
+        // Sync LocalizationService with saved settings and update UI
+        if (Enum.TryParse<AppLanguage>(App.SettingsService.AppLanguage, out var savedLanguage))
+        {
+            LocalizationService.Instance.CurrentLanguage = savedLanguage;
+        }
+        UpdateLocalizedText();
         
         // Start system monitor
         StartSystemMonitor();
@@ -435,9 +441,89 @@ public sealed partial class SettingsPage : Page
     {
         var loc = LocalizationService.Instance;
         
-        // Update the App Language labels - let Windows handle font fallback
+        // Page Title
+        PageTitle.Text = loc["Nav_Settings"];
+        
+        // Section Headers
+        SectionBasicSettings.Text = loc["Section_BasicSettings"];
+        SectionPerformance.Text = loc["Section_Performance"];
+        SectionSystemMonitor.Text = loc["Section_SystemMonitor"];
+        SectionSecurity.Text = loc["Section_Security"];
+        SectionAppFeatures.Text = loc["Section_AppFeatures"];
+        SectionVoiceLanguage.Text = loc["Section_VoiceLanguage"];
+        SectionServerConnection.Text = loc["Section_ServerConnection"];
+        
+        // Basic Settings
+        LabelBotName.Text = loc["Settings_BotName"];
+        DescBotName.Text = loc["Settings_BotNameDesc"];
+        LabelYourName.Text = loc["Settings_YourName"];
+        DescYourName.Text = loc["Settings_YourNameDesc"];
+        LabelSystemPrompt.Text = loc["Settings_SystemPrompt"];
+        DescSystemPrompt.Text = loc["Settings_SystemPromptDesc"];
+        LabelAppTheme.Text = loc["Settings_AppTheme"];
+        DescAppTheme.Text = loc["Settings_AppThemeDesc"];
         AppLanguageLabel.Text = loc["Settings_AppLanguage"];
         AppLanguageDesc.Text = loc["Settings_AppLanguageDesc"];
+        
+        // Theme ComboBox Items
+        ThemeDefault.Content = loc["Theme_SystemDefault"];
+        ThemeLight.Content = loc["Theme_Light"];
+        ThemeDark.Content = loc["Theme_Dark"];
+        
+        // Performance
+        LabelCPUThreads.Text = loc["Settings_CPUThreads"];
+        DescCPUThreads.Text = loc["Settings_CPUThreadsDesc"];
+        LabelMaxResponse.Text = loc["Settings_MaxResponse"];
+        DescMaxResponse.Text = loc["Settings_MaxResponseDesc"];
+        LabelContextWindow.Text = loc["Settings_ContextWindow"];
+        DescContextWindow.Text = loc["Settings_ContextWindowDesc"];
+        
+        // System Monitor
+        LabelCPUUsage.Text = loc["Monitor_CPUUsage"];
+        LabelRAMUsage.Text = loc["Monitor_RAMUsage"];
+        LabelGPUPower.Text = loc["Monitor_GPUPower"];
+        
+        // Security
+        LabelPasswordProtection.Text = loc["Settings_PasswordProtection"];
+        DescPasswordProtection.Text = loc["Settings_PasswordProtectionDesc"];
+        LabelUserProfiles.Text = loc["Settings_UserProfiles"];
+        ManageUsersButton.Content = loc["Settings_ManageUsers"];
+        LabelDataStorage.Text = loc["Settings_DataStorage"];
+        DescDataStorage.Text = loc["Settings_DataStorageDesc"];
+        BrowseDataPathButton.Content = loc["Settings_Browse"];
+        
+        // Application Features
+        LabelImageUpload.Text = loc["Settings_ImageUpload"];
+        DescImageUpload.Text = loc["Settings_ImageUploadDesc"];
+        LabelFileUpload.Text = loc["Settings_FileUpload"];
+        DescFileUpload.Text = loc["Settings_FileUploadDesc"];
+        LabelTerminalAccess.Text = loc["Settings_TerminalAccess"];
+        DescTerminalAccess.Text = loc["Settings_TerminalAccessDesc"];
+        LabelScreenAccess.Text = loc["Settings_ScreenAccess"];
+        DescScreenAccess.Text = loc["Settings_ScreenAccessDesc"];
+        
+        // Voice and Language
+        LabelVoiceActivation.Text = loc["Settings_VoiceActivation"];
+        DescVoiceActivation.Text = loc["Settings_VoiceActivationDesc"];
+        LabelSpeechToText.Text = loc["Settings_SpeechToText"];
+        DescSpeechToText.Text = loc["Settings_SpeechToTextDesc"];
+        LabelTextToSpeech.Text = loc["Settings_TextToSpeech"];
+        DescTextToSpeech.Text = loc["Settings_TextToSpeechDesc"];
+        LabelSeamlessVoice.Text = loc["Settings_SeamlessVoice"];
+        DescSeamlessVoice.Text = loc["Settings_SeamlessVoiceDesc"];
+        LabelVoiceLanguage.Text = loc["Settings_VoiceLanguage"];
+        DescVoiceLanguage.Text = loc["Settings_VoiceLanguageDesc"];
+        
+        // Server Connection
+        LabelServerURL.Text = loc["Settings_ServerURL"];
+        DescServerURL.Text = loc["Settings_ServerURLDesc"];
+        LabelDefaultPort.Text = loc["Settings_DefaultPort"];
+        DescDefaultPort.Text = loc["Settings_DefaultPortDesc"];
+        LabelAPIKey.Text = loc["Settings_APIKey"];
+        DescAPIKey.Text = loc["Settings_APIKeyDesc"];
+        
+        // Developer Options
+        ExpanderDeveloperOptions.Header = loc["Settings_DeveloperOptions"];
     }
 
 
