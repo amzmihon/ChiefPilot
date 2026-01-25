@@ -73,6 +73,7 @@ public class SettingsService
     public bool PasswordProtection { get => _settings.PasswordProtection; set => _settings.PasswordProtection = value; }
     public string PasswordHash { get => _settings.PasswordHash; set => _settings.PasswordHash = value; }
 
+
     // Voice Settings
     public bool VoiceEnabled { get => _settings.VoiceEnabled; set => _settings.VoiceEnabled = value; }
     public bool SpeechToText { get => _settings.SpeechToText; set => _settings.SpeechToText = value; }
@@ -80,6 +81,7 @@ public class SettingsService
     public string VoiceLanguage { get => _settings.VoiceLanguage; set => _settings.VoiceLanguage = value; }
     public string SelectedVoice { get => _settings.SelectedVoice; set => _settings.SelectedVoice = value; }
     public bool VoiceActivation { get => _settings.VoiceActivation; set => _settings.VoiceActivation = value; }
+    public double VoiceSpeed { get => _settings.VoiceSpeed; set => _settings.VoiceSpeed = Math.Clamp(value, 0.5, 2.0); }
 
     // Advanced Features
     public bool EnableFileUpload { get => _settings.EnableFileUpload; set => _settings.EnableFileUpload = value; }
@@ -292,6 +294,7 @@ public class AppSettings
     public string VoiceLanguage { get; set; } = "en-US";
     public string SelectedVoice { get; set; } = "";
     public bool VoiceActivation { get; set; } = false;
+    public double VoiceSpeed { get; set; } = 1.0;
 
     // Advanced Features
     public bool EnableFileUpload { get; set; } = false;

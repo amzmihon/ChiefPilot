@@ -90,6 +90,20 @@
                                 </StackPanel>
                             </Button>
                             
+                            <!-- Speaker Button (Read Aloud) -->
+                            <Button x:Name="SpeakButton" 
+                                    Click="SpeakButton_Click"
+                                    Tag="{x:Bind Content, Mode=OneWay}"
+                                    Background="Transparent"
+                                    Padding="8,4"
+                                    CornerRadius="4"
+                                    ToolTipService.ToolTip="Read aloud">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon x:Name="SpeakIcon" Glyph="&#xE767;" FontFamily="Segoe Fluent Icons" FontSize="12"/>
+                                    <TextBlock x:Name="SpeakText" Text="Speak" FontSize="12"/>
+                                </StackPanel>
+                            </Button>
+                            
                             <TextBlock Text="{x:Bind Timestamp, Mode=OneWay}" 
                                        FontSize="10"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"

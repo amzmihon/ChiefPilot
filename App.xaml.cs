@@ -16,6 +16,7 @@ public partial class App : Application
     private static EngineManager? _engineManager;
     private static ChatHistoryService? _chatHistoryService;
     private static UserService? _userService;
+    private static SpeechService? _speechService;
     
     // Global services accessible throughout the app
     public static BitNetService BitNetService { get; private set; } = null!;
@@ -24,6 +25,7 @@ public partial class App : Application
     public static ChatHistoryService ChatHistoryService => _chatHistoryService ??= new ChatHistoryService();
     public static UserService UserService => _userService ??= new UserService();
     public static LocalizationService Localization => LocalizationService.Instance;
+    public static SpeechService SpeechService => _speechService ??= new SpeechService();
 
     public App()
     {
@@ -39,6 +41,7 @@ public partial class App : Application
         BitNetService = new BitNetService(SettingsService.ServerUrl);
         _engineManager = new EngineManager();
         _chatHistoryService = new ChatHistoryService();
+        _speechService = new SpeechService();
         
         // Initialize localization from saved settings
         if (Enum.TryParse<AppLanguage>(SettingsService.AppLanguage, out var savedLanguage))

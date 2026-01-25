@@ -199,6 +199,11 @@ public sealed partial class SettingsPage : Page
         SeamlessVoiceToggle.IsOn = s.VoiceEnabled;
         SetComboBoxSelection(LanguageComboBox, s.Language);
         
+        // Populate TTS voices and speed
+        PopulateTTSVoices();
+        VoiceSpeedSlider.Value = s.VoiceSpeed;
+        VoiceSpeedValue.Text = $"{s.VoiceSpeed:F1}x";
+        
         // Server Connection
         ServerUrlTextBox.Text = s.ServerUrl;
         DefaultPortToggle.IsOn = s.UseDefaultPort;
@@ -270,6 +275,129 @@ public sealed partial class SettingsPage : Page
             }
         }
         comboBox.SelectedIndex = 0; // Default to first item (English)
+    }
+
+    private void PopulateTTSVoices()
+    {
+        TTSVoiceComboBox.Items.Clear();
+        
+        var voices = App.SpeechService.GetAvailableVoiceNames();
+        var savedVoice = App.SettingsService.SelectedVoice;
+        int selectedIndex = 0;
+        int naturalIndex = -1;
+        
+        for (int i = 0; i < voices.Count; i++)
+        {
+            var voiceName = voices[i];
+            var item = new ComboBoxItem 
+            { 
+                Content = voiceName,
+                Tag = voiceName
+            };
+            
+            // Mark Natural voices with a star
+            if (voiceName.Contains("Natural") || voiceName.Contains("Neural"))
+            {
+                item.Content = $"? {voiceName}";
+                if (naturalIndex == -1) naturalIndex = i;
+            }
+            
+            TTSVoiceComboBox.Items.Add(item);
+            
+            // Check if this is the saved voice
+            if (!string.IsNullOrEmpty(savedVoice) && voiceName == savedVoice)
+            {
+                selectedIndex = i;
+            }
+        }
+        
+        // If no saved voice, prefer Natural voice
+        if (string.IsNullOrEmpty(savedVoice) && naturalIndex >= 0)
+        {
+            selectedIndex = naturalIndex;
+        }
+        
+        if (TTSVoiceComboBox.Items.Count > 0)
+        {
+            TTSVoiceComboBox.SelectedIndex = selectedIndex;
+        }
+    }
+
+    private void TTSVoiceComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoading) return;
+        
+        if (TTSVoiceComboBox.SelectedItem is ComboBoxItem item && item.Tag is string voiceName)
+        {
+            App.SettingsService.SelectedVoice = voiceName;
+            App.SettingsService.Save();
+            
+            // Apply the voice immediately
+            App.SpeechService.SetVoiceByName(voiceName);
+        }
+    }
+
+    private void VoiceSpeedSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    {
+        if (_isLoading) return;
+        
+        var speed = VoiceSpeedSlider.Value;
+        VoiceSpeedValue.Text = $"{speed:F1}x";
+        
+        App.SettingsService.VoiceSpeed = speed;
+        App.SettingsService.Save();
+        
+        // Apply speed immediately
+        App.SpeechService.SetSpeechRate(speed);
+    }
+
+    private async void PreviewVoiceButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Check if already speaking - stop if so
+        if (App.SpeechService.IsSpeaking)
+        {
+            App.SpeechService.StopSpeaking();
+            PreviewVoiceIcon.Glyph = "\uE768"; // Play icon
+            PreviewVoiceText.Text = "Preview";
+            return;
+        }
+        
+        // Update button to show "Stop"
+        PreviewVoiceIcon.Glyph = "\uE71A"; // Stop icon
+        PreviewVoiceText.Text = "Stop";
+        
+        try
+        {
+            // Get bot name for personalized preview
+            var botName = App.SettingsService.BotName ?? "ChiefPilot";
+            var previewText = $"Hello! I'm {botName}, your AI assistant. This is how I will sound when I speak to you.";
+            
+            await App.SpeechService.SpeakAsync(previewText);
+        }
+        finally
+        {
+            // Reset button
+            PreviewVoiceIcon.Glyph = "\uE768"; // Play icon
+            PreviewVoiceText.Text = "Preview";
+        }
+    }
+
+    private async void AddVoicesButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Open Windows Speech Settings to add more voices
+        try
+        {
+            await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:speech"));
+        }
+        catch
+        {
+            // Fallback to general settings if speech settings URI doesn't work
+            try
+            {
+                await Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:"));
+            }
+            catch { }
+        }
     }
 
     private void UpdateValueDisplays()
@@ -846,6 +974,19 @@ public sealed partial class SettingsPage : Page
         {
             DataStoragePathTextBox.Text = folder.Path;
             SaveSettings();
+        }
+    }
+
+    private async void DownloadReleaseButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Open the download link in the default browser
+        try
+        {
+            await Windows.System.Launcher.LaunchUriAsync(new Uri(AppInfo.DownloadLink));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Failed to open download link: {ex.Message}");
         }
     }
 }

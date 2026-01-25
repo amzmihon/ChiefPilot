@@ -8,6 +8,7 @@ using ChiefPilot.Services;
 using Windows.ApplicationModel.DataTransfer;
 using Windows.System;
 using Windows.Storage.Pickers;
+using System.Runtime.InteropServices;
 
 namespace ChiefPilot.Pages;
 
@@ -16,12 +17,21 @@ namespace ChiefPilot.Pages;
 /// </summary>
 public sealed partial class ChatPage : Page
 {
+    // P/Invoke for simulating keyboard input (Win + H for Voice Typing)
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, nuint dwExtraInfo);
+    
+    private const byte VK_LWIN = 0x5B;  // Left Windows key
+    private const byte VK_H = 0x48;     // H key
+    private const uint KEYEVENTF_KEYUP = 0x0002;
+
     public ChatViewModel ViewModel { get; }
     private bool _isServerReady;
     private bool _isFeaturesMenuOpen;
     private bool _isRecording;
     private bool _isVoiceCallActive;
     private bool _isFirstLoad = true;
+    private bool _isSpeechInitialized;
 
     public ChatPage()
     {
@@ -235,43 +245,88 @@ public sealed partial class ChatPage : Page
 
     private void MicButton_Click(object sender, RoutedEventArgs e)
     {
-        _isRecording = !_isRecording;
-        
-        if (_isRecording)
+        // Check if STT is enabled in settings
+        if (!App.SettingsService.SpeechToText)
         {
-            // Start recording
-            MicIcon.Glyph = "\uE720"; // Mic icon
-            MicButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Red);
-            MessageInput.PlaceholderText = "Listening...";
-            // TODO: Implement actual STT
+            ViewModel.Messages.Add(new ChatMessageViewModel(
+                "?? Speech-to-Text is disabled. Enable it in Settings ? Voice & Language ? Speech-to-Text.",
+                "assistant"));
+            return;
         }
-        else
+        
+        // Focus the message input first so voice typing goes there
+        MessageInput.Focus(FocusState.Programmatic);
+        
+        // Small delay to ensure focus is set
+        _ = Task.Delay(50).ContinueWith(_ =>
         {
-            // Stop recording
-            MicIcon.Glyph = "\uE720";
-            MicButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-            MessageInput.PlaceholderText = "Type a message...";
-            // TODO: Process recorded audio
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                // Simulate Win + H to open Windows Voice Typing
+                // This opens the voice typing overlay seamlessly
+                OpenWindowsVoiceTyping();
+            });
+        });
+    }
+
+    /// <summary>
+    /// Opens Windows Voice Typing by simulating Win + H keyboard shortcut
+    /// This provides a seamless voice typing experience using Windows built-in feature
+    /// </summary>
+    private void OpenWindowsVoiceTyping()
+    {
+        try
+        {
+            // Press Win key down
+            keybd_event(VK_LWIN, 0, 0, 0);
+            // Press H key down
+            keybd_event(VK_H, 0, 0, 0);
+            // Release H key
+            keybd_event(VK_H, 0, KEYEVENTF_KEYUP, 0);
+            // Release Win key
+            keybd_event(VK_LWIN, 0, KEYEVENTF_KEYUP, 0);
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Voice typing error: {ex.Message}");
+            ViewModel.Messages.Add(new ChatMessageViewModel(
+                "?? Could not start voice typing. Please try pressing Win + H manually.",
+                "assistant"));
         }
     }
 
-    private void VoiceCall_Click(object sender, RoutedEventArgs e)
+    private async void VoiceCall_Click(object sender, RoutedEventArgs e)
     {
+        // Check if TTS is enabled
+        if (!App.SettingsService.TextToSpeech)
+        {
+            ViewModel.Messages.Add(new ChatMessageViewModel(
+                "?? Text-to-Speech is disabled. Enable it in Settings ? Voice & Language ? Text-to-Speech.",
+                "assistant"));
+            return;
+        }
+        
         _isVoiceCallActive = !_isVoiceCallActive;
+
+
         
         if (_isVoiceCallActive)
         {
             // Start voice conversation
             VoiceCallButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Green);
-            ViewModel.Messages.Add(new ChatMessageViewModel(
-                "?? Voice conversation started. Speak naturally and I'll respond with voice.",
-                "assistant"));
-            // TODO: Implement continuous voice conversation
+            
+            var welcomeMessage = "Voice conversation started. I'll speak my responses. Click the button again to stop.";
+            ViewModel.Messages.Add(new ChatMessageViewModel(welcomeMessage, "assistant"));
+            
+            // Speak the welcome message
+            await App.SpeechService.SpeakAsync(welcomeMessage);
         }
         else
         {
             // End voice conversation
             VoiceCallButton.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            App.SpeechService.StopSpeaking();
+            
             ViewModel.Messages.Add(new ChatMessageViewModel(
                 "Voice conversation ended.",
                 "assistant"));
@@ -356,6 +411,21 @@ public sealed partial class ChatPage : Page
         try
         {
             await ViewModel.SendMessageAsync(message);
+            
+            // Auto-read AI response if TTS is enabled in settings
+            if (App.SettingsService.TextToSpeech)
+            {
+                // Get the last assistant message
+                var lastMessage = ViewModel.Messages.LastOrDefault(m => !m.IsUser);
+                if (lastMessage != null && !string.IsNullOrWhiteSpace(lastMessage.Content))
+                {
+                    // Don't speak error messages or very long responses
+                    if (!lastMessage.Content.StartsWith("??") && lastMessage.Content.Length < 3000)
+                    {
+                        await App.SpeechService.SpeakAsync(lastMessage.Content);
+                    }
+                }
+            }
         }
         finally
         {
@@ -403,6 +473,72 @@ public sealed partial class ChatPage : Page
                     };
                 });
             });
+        }
+    }
+
+    private async void SpeakButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.Tag is string content)
+        {
+            // Don't speak error messages or empty content
+            if (string.IsNullOrWhiteSpace(content) || content.StartsWith("??"))
+            {
+                return;
+            }
+
+            // Check if already speaking - if so, stop
+            if (App.SpeechService.IsSpeaking)
+            {
+                App.SpeechService.StopSpeaking();
+                
+                // Reset button to default state
+                button.Content = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 6,
+                    Children =
+                    {
+                        new FontIcon { Glyph = "\uE767", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 },
+                        new TextBlock { Text = "Speak", FontSize = 12 }
+                    }
+                };
+                return;
+            }
+
+            // Show "Speaking..." state
+            button.Content = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children =
+                {
+                    new FontIcon { Glyph = "\uE71A", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 }, // Stop icon
+                    new TextBlock { Text = "Stop", FontSize = 12 }
+                }
+            };
+
+            try
+            {
+                // Speak the content
+                await App.SpeechService.SpeakAsync(content);
+            }
+            finally
+            {
+                // Reset button after speaking completes
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    button.Content = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 6,
+                        Children =
+                        {
+                            new FontIcon { Glyph = "\uE767", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 },
+                            new TextBlock { Text = "Speak", FontSize = 12 }
+                        }
+                    };
+                });
+            }
         }
     }
 }

@@ -21,7 +21,10 @@ public static class AppInfo
     public const string Name = "ChiefPilot";
     
     /// <summary>Application version</summary>
-    public const string Version = "1.0.0";
+    public const string Version = "0.1.1-beta";
+    
+    /// <summary>Version display name</summary>
+    public const string VersionDisplay = "0.1.1 (Beta) Pre-release";
     
     /// <summary>Application description</summary>
     public const string Description = "Local AI Assistant powered by BitNet b1.58 2B4T";
@@ -53,7 +56,7 @@ public static class AppInfo
     public const string License = "MIT License";
     
     /// <summary>Copyright notice</summary>
-    public const string Copyright = "Copyright © 2024-2025 Abdullah Mohammad Zakaria";
+    public const string Copyright = "© 2026 amzmihon";
     
     /// <summary>Is this open source?</summary>
     public const bool IsOpenSource = true;
@@ -66,7 +69,7 @@ public static class AppInfo
     public const string GitHubRepository = "https://github.com/amzmihon/ChiefPilot";
     
     /// <summary>Download link</summary>
-    public const string DownloadLink = "https://1drv.ms/f/c/b9ad3fcc2084c860/IgBSuyB-oNUaSIkOaIDOGegYAfHlWV4mDgII52AolBzplxA";
+    public const string DownloadLink = "https://1drv.ms/f/c/b9ad3fcc2084c860/IgBSuyB-oNUaSIkOaIDOGegYAfHlWV4mDgII52AolBzplxA?e=rCw3yF";
     
     /// <summary>Issues/Bug reports URL</summary>
     public const string IssuesUrl = "https://github.com/amzmihon/ChiefPilot/issues";
