@@ -36,12 +36,25 @@
                        Margin="8,0,0,0" VerticalAlignment="Center"/>
             
             <!-- Server Status in Title Bar -->
-            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,140,0">
-                <Ellipse x:Name="StatusIndicator" Width="8" Height="8" Fill="{ThemeResource SystemFillColorCriticalBrush}"/>
-                <TextBlock x:Name="StatusText" Text="Disconnected" 
-                           Style="{StaticResource CaptionTextBlockStyle}"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           Margin="8,0,0,0"/>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,140,0" Spacing="16">
+                <!-- LLM Mode Indicator -->
+                <StackPanel x:Name="LLMModePanel" Orientation="Horizontal" Visibility="Collapsed">
+                    <FontIcon x:Name="LLMModeIcon" Glyph="&#xE753;" FontFamily="Segoe Fluent Icons" FontSize="12" 
+                              Foreground="{ThemeResource SystemFillColorSuccessBrush}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="LLMModeText" Text="External LLM" 
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                               Margin="4,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                
+                <!-- Connection Status -->
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StatusIndicator" Width="8" Height="8" Fill="{ThemeResource SystemFillColorCriticalBrush}"/>
+                    <TextBlock x:Name="StatusText" Text="Disconnected" 
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Margin="8,0,0,0"/>
+                </StackPanel>
             </StackPanel>
         </Grid>
 

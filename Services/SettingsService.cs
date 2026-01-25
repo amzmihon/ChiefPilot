@@ -95,6 +95,12 @@ public class SettingsService
     // Data Storage Settings
     public string DataStoragePath { get => _settings.DataStoragePath; set => _settings.DataStoragePath = value; }
 
+    // External LLM Settings
+    public bool UseExternalLLM { get => _settings.UseExternalLLM; set => _settings.UseExternalLLM = value; }
+    public string ExternalLLMProvider { get => _settings.ExternalLLMProvider; set => _settings.ExternalLLMProvider = value; }
+    public string ExternalLLMModel { get => _settings.ExternalLLMModel; set => _settings.ExternalLLMModel = value; }
+    public string ExternalLLMEndpoint { get => _settings.ExternalLLMEndpoint; set => _settings.ExternalLLMEndpoint = value; }
+
     public SettingsService()
     {
         var appDataPath = GetDefaultAppDataPath();
@@ -300,4 +306,10 @@ public class AppSettings
 
     // Data Storage Settings
     public string DataStoragePath { get; set; } = "";
+
+    // External LLM Settings
+    public bool UseExternalLLM { get; set; } = false;
+    public string ExternalLLMProvider { get; set; } = "Grok"; // Grok, OpenAI, Anthropic, Custom
+    public string ExternalLLMModel { get; set; } = "grok-3-mini"; // Default model
+    public string ExternalLLMEndpoint { get; set; } = "https://api.x.ai/v1/chat/completions"; // Grok API endpoint
 }

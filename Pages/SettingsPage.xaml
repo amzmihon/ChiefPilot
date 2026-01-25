@@ -556,10 +556,34 @@
                 </Grid>
             </Border>
 
-            <!-- API Key -->
+            <!-- EXTERNAL LLM SECTION -->
+            <TextBlock x:Name="SectionExternalLLM" Text="External LLM" Style="{StaticResource BodyStrongTextBlockStyle}" 
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,8"/>
+
+            <!-- Use External LLM Toggle -->
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
                     BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE753;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="LabelUseExternalLLM" Text="Use External LLM" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DescUseExternalLLM" Text="Use cloud AI instead of local BitNet" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <ToggleSwitch x:Name="UseExternalLLMToggle" Grid.Column="2" OnContent="" OffContent="" Toggled="UseExternalLLMToggle_Toggled" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- API Key (in External LLM section) -->
+            <Border x:Name="ExternalLLMApiKeyBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
+                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2" Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -570,9 +594,74 @@
                               Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
                         <TextBlock x:Name="LabelAPIKey" Text="API Key" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="DescAPIKey" Text="For external LLM" Opacity="0.6" FontSize="12"/>
+                        <TextBlock x:Name="DescAPIKey" Text="Your provider's API key" Opacity="0.6" FontSize="12"/>
                     </StackPanel>
                     <PasswordBox x:Name="ApiKeyBox" Grid.Column="2" Width="200" PlaceholderText="Enter API key..." VerticalAlignment="Center" PasswordChanged="PasswordBox_PasswordChanged"/>
+                </Grid>
+            </Border>
+
+            <!-- LLM Provider -->
+            <Border x:Name="ExternalLLMProviderBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
+                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE968;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="LabelLLMProvider" Text="LLM Provider" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DescLLMProvider" Text="Select your AI provider" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <ComboBox x:Name="LLMProviderComboBox" Grid.Column="2" Width="150" VerticalAlignment="Center" SelectionChanged="LLMProviderComboBox_SelectionChanged">
+                        <ComboBoxItem Content="Grok (xAI)" Tag="Grok" IsSelected="True"/>
+                        <ComboBoxItem Content="OpenAI" Tag="OpenAI"/>
+                        <ComboBoxItem Content="Anthropic" Tag="Anthropic"/>
+                        <ComboBoxItem Content="Custom" Tag="Custom"/>
+                    </ComboBox>
+                </Grid>
+            </Border>
+
+            <!-- LLM Model -->
+            <Border x:Name="ExternalLLMModelBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
+                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE99A;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="LabelLLMModel" Text="Model" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DescLLMModel" Text="AI model to use" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <TextBox x:Name="LLMModelTextBox" Grid.Column="2" Width="180" PlaceholderText="grok-3-mini" VerticalAlignment="Center" TextChanged="TextBox_TextChanged"/>
+                </Grid>
+            </Border>
+
+            <!-- Custom Endpoint (for Custom provider) -->
+            <Border x:Name="ExternalLLMEndpointBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" 
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" 
+                    BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,2" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="&#xE71B;" FontFamily="Segoe Fluent Icons" FontSize="20" 
+                              Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="LabelLLMEndpoint" Text="API Endpoint" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DescLLMEndpoint" Text="Custom API URL" Opacity="0.6" FontSize="12"/>
+                    </StackPanel>
+                    <TextBox x:Name="LLMEndpointTextBox" Grid.Column="2" Width="250" PlaceholderText="https://api.example.com/v1/chat/completions" VerticalAlignment="Center" TextChanged="TextBox_TextChanged"/>
                 </Grid>
             </Border>
 

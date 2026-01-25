@@ -169,6 +169,7 @@ public sealed partial class MainWindow : Window
             {
                 var isConnected = await App.BitNetService.CheckServerHealthAsync();
                 UpdateConnectionStatus(isConnected);
+                UpdateLLMModeIndicator();
             }
             catch { }
             
@@ -180,17 +181,56 @@ public sealed partial class MainWindow : Window
     {
         DispatcherQueue.TryEnqueue(() =>
         {
+            var loc = LocalizationService.Instance;
+            
             if (isConnected)
             {
                 StatusIndicator.Fill = new SolidColorBrush(Color.FromArgb(255, 166, 227, 161)); // Green
-                StatusText.Text = "Connected";
+                StatusText.Text = loc["Common_Connected"];
             }
             else
             {
                 StatusIndicator.Fill = new SolidColorBrush(Color.FromArgb(255, 243, 139, 168)); // Red
-                StatusText.Text = "Disconnected";
+                StatusText.Text = loc["Common_Disconnected"];
             }
         });
+    }
+
+    private void UpdateLLMModeIndicator()
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            var settings = App.SettingsService;
+            var useExternal = settings?.UseExternalLLM == true && !string.IsNullOrWhiteSpace(settings?.ApiKey);
+            
+            if (useExternal)
+            {
+                LLMModePanel.Visibility = Visibility.Visible;
+                var provider = settings?.ExternalLLMProvider ?? "External";
+                LLMModeText.Text = provider switch
+                {
+                    "Grok" => "Grok API",
+                    "OpenAI" => "OpenAI API",
+                    "Anthropic" => "Claude API",
+                    "Custom" => "Custom API",
+                    _ => "External LLM"
+                };
+                LLMModeIcon.Foreground = new SolidColorBrush(Color.FromArgb(255, 137, 180, 250)); // Blue
+                LLMModeText.Foreground = new SolidColorBrush(Color.FromArgb(255, 137, 180, 250)); // Blue
+            }
+            else
+            {
+                LLMModePanel.Visibility = Visibility.Collapsed;
+            }
+        });
+    }
+
+    /// <summary>
+    /// Public method to refresh LLM mode indicator (call from SettingsPage when settings change)
+    /// </summary>
+    public void RefreshLLMModeIndicator()
+    {
+        UpdateLLMModeIndicator();
     }
 
     public void NavigateToSettings()

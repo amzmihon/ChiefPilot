@@ -204,6 +204,13 @@ public sealed partial class SettingsPage : Page
         DefaultPortToggle.IsOn = s.UseDefaultPort;
         ApiKeyBox.Password = s.ApiKey;
         
+        // External LLM
+        UseExternalLLMToggle.IsOn = s.UseExternalLLM;
+        SetComboBoxSelectionByTag(LLMProviderComboBox, s.ExternalLLMProvider);
+        LLMModelTextBox.Text = s.ExternalLLMModel;
+        LLMEndpointTextBox.Text = s.ExternalLLMEndpoint;
+        UpdateExternalLLMVisibility(s.UseExternalLLM);
+        
         // Developer Options - Sampling
         TemperatureSlider.Value = s.Temperature;
         TopKSlider.Value = s.TopK;
@@ -366,6 +373,13 @@ public sealed partial class SettingsPage : Page
         s.UseDefaultPort = DefaultPortToggle.IsOn;
         s.ApiKey = ApiKeyBox.Password;
         
+        // External LLM
+        s.UseExternalLLM = UseExternalLLMToggle.IsOn;
+        if (LLMProviderComboBox.SelectedItem is ComboBoxItem providerItem)
+            s.ExternalLLMProvider = providerItem.Tag?.ToString() ?? "Grok";
+        s.ExternalLLMModel = LLMModelTextBox.Text;
+        s.ExternalLLMEndpoint = LLMEndpointTextBox.Text;
+        
         // Theme
         if (ThemeComboBox.SelectedItem is ComboBoxItem themeItem)
             s.Theme = themeItem.Tag?.ToString() ?? "Default";
@@ -386,11 +400,14 @@ public sealed partial class SettingsPage : Page
         SaveSettings();
     }
 
+
+
     private void Toggle_Toggled(object sender, RoutedEventArgs e)
     {
         if (_isLoading) return;
         SaveSettings();
     }
+
 
     private void TextBox_TextChanged(object sender, TextChangedEventArgs e)
     {
@@ -402,6 +419,81 @@ public sealed partial class SettingsPage : Page
     {
         if (_isLoading) return;
         SaveSettings();
+        
+        // Update the title bar indicator when API key changes
+        MainWindow.Instance?.RefreshLLMModeIndicator();
+    }
+
+    private void UseExternalLLMToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_isLoading) return;
+        
+        var isEnabled = UseExternalLLMToggle.IsOn;
+        App.SettingsService.UseExternalLLM = isEnabled;
+        App.SettingsService.Save();
+        
+        UpdateExternalLLMVisibility(isEnabled);
+        
+        // Update the title bar indicator
+        MainWindow.Instance?.RefreshLLMModeIndicator();
+    }
+
+    private void UpdateExternalLLMVisibility(bool isEnabled)
+    {
+        var visibility = isEnabled ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+        ExternalLLMApiKeyBorder.Visibility = visibility;
+        ExternalLLMProviderBorder.Visibility = visibility;
+        ExternalLLMModelBorder.Visibility = visibility;
+        
+        // Show endpoint only for Custom provider
+        if (isEnabled && LLMProviderComboBox.SelectedItem is ComboBoxItem item && item.Tag?.ToString() == "Custom")
+        {
+            ExternalLLMEndpointBorder.Visibility = Microsoft.UI.Xaml.Visibility.Visible;
+        }
+        else
+        {
+            ExternalLLMEndpointBorder.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+        }
+    }
+
+    private void LLMProviderComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isLoading) return;
+        
+        if (LLMProviderComboBox.SelectedItem is ComboBoxItem item && item.Tag is string provider)
+        {
+            App.SettingsService.ExternalLLMProvider = provider;
+            
+            // Set default endpoint and model based on provider
+            switch (provider)
+            {
+                case "Grok":
+                    App.SettingsService.ExternalLLMEndpoint = "https://api.x.ai/v1/chat/completions";
+                    if (string.IsNullOrWhiteSpace(LLMModelTextBox.Text) || LLMModelTextBox.Text.StartsWith("gpt-") || LLMModelTextBox.Text.StartsWith("claude-"))
+                        LLMModelTextBox.Text = "grok-3-mini";
+                    break;
+                case "OpenAI":
+                    App.SettingsService.ExternalLLMEndpoint = "https://api.openai.com/v1/chat/completions";
+                    if (string.IsNullOrWhiteSpace(LLMModelTextBox.Text) || LLMModelTextBox.Text.StartsWith("grok-") || LLMModelTextBox.Text.StartsWith("claude-"))
+                        LLMModelTextBox.Text = "gpt-4o-mini";
+                    break;
+                case "Anthropic":
+                    App.SettingsService.ExternalLLMEndpoint = "https://api.anthropic.com/v1/messages";
+                    if (string.IsNullOrWhiteSpace(LLMModelTextBox.Text) || LLMModelTextBox.Text.StartsWith("gpt-") || LLMModelTextBox.Text.StartsWith("grok-"))
+                        LLMModelTextBox.Text = "claude-3-haiku-20240307";
+                    break;
+                case "Custom":
+                    // Keep existing endpoint
+                    break;
+            }
+            
+            App.SettingsService.Save();
+            
+            // Show/hide endpoint field for Custom provider
+            ExternalLLMEndpointBorder.Visibility = provider == "Custom" 
+                ? Microsoft.UI.Xaml.Visibility.Visible 
+                : Microsoft.UI.Xaml.Visibility.Collapsed;
+        }
     }
 
     private void ThemeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

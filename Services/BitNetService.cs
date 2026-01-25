@@ -105,6 +105,168 @@ public class BitNetService : IDisposable
             return directResponse;
         }
         
+        var settings = App.SettingsService;
+        
+        // Route to external LLM if enabled
+        if (settings?.UseExternalLLM == true && !string.IsNullOrWhiteSpace(settings?.ApiKey))
+        {
+            return await SendToExternalLLMAsync(userMessage, conversationHistory);
+        }
+        
+        // Otherwise use local BitNet server
+        return await SendToLocalBitNetAsync(userMessage, conversationHistory);
+    }
+
+    /// <summary>
+    /// Send message to external LLM API (Grok, OpenAI, Anthropic, etc.)
+    /// </summary>
+    private async Task<string> SendToExternalLLMAsync(string userMessage, List<ChatMessage>? conversationHistory = null)
+    {
+        var settings = App.SettingsService;
+        var provider = settings?.ExternalLLMProvider ?? "Grok";
+        var model = settings?.ExternalLLMModel ?? "grok-3-mini";
+        var endpoint = settings?.ExternalLLMEndpoint ?? "https://api.x.ai/v1/chat/completions";
+        var apiKey = settings?.ApiKey ?? "";
+
+        // Get user and bot names
+        var userName = !string.IsNullOrWhiteSpace(settings?.UserName) ? settings.UserName : "User";
+        var botName = !string.IsNullOrWhiteSpace(settings?.BotName) ? settings.BotName : "Momo";
+
+        try
+        {
+            // Build messages
+            var messages = new List<object>();
+            
+            // Build system prompt - simpler for external LLMs
+            var userSystemPrompt = settings?.SystemPrompt ?? "";
+            var isCustomPrompt = !string.IsNullOrWhiteSpace(userSystemPrompt) && 
+                                 !userSystemPrompt.Contains("ChiefPilot") && 
+                                 !userSystemPrompt.Contains("BitNet") &&
+                                 !userSystemPrompt.Contains("helpful AI assistant");
+
+            string systemPrompt;
+            if (isCustomPrompt)
+            {
+                systemPrompt = $"{userSystemPrompt}\n\n(Your name is {botName}. The user's name is {userName}.)";
+            }
+            else
+            {
+                systemPrompt = $@"You are {botName}, a helpful AI assistant. 
+The user's name is {userName}. Be helpful, concise, and accurate.
+You are running inside ChiefPilot, a local AI application.";
+            }
+
+            messages.Add(new { role = "system", content = systemPrompt });
+
+            // Add conversation history
+            if (conversationHistory != null)
+            {
+                foreach (var msg in conversationHistory.TakeLast(20))
+                {
+                    messages.Add(new { role = msg.Role, content = msg.Content });
+                }
+            }
+
+            // Add current message
+            messages.Add(new { role = "user", content = userMessage });
+
+            // Build request based on provider
+            object requestBody;
+            
+            if (provider == "Anthropic")
+            {
+                // Anthropic uses different format
+                requestBody = new
+                {
+                    model = model,
+                    max_tokens = settings?.MaxTokens ?? 2048,
+                    system = systemPrompt,
+                    messages = messages.Skip(1).ToList() // Anthropic handles system separately
+                };
+            }
+            else
+            {
+                // OpenAI-compatible format (Grok, OpenAI, most others)
+                requestBody = new
+                {
+                    model = model,
+                    messages = messages,
+                    max_tokens = settings?.MaxTokens ?? 2048,
+                    temperature = settings?.Temperature ?? 0.7
+                };
+            }
+
+            var json = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            // Add authorization header
+            using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+            request.Content = content;
+            
+            if (provider == "Anthropic")
+            {
+                request.Headers.Add("x-api-key", apiKey);
+                request.Headers.Add("anthropic-version", "2023-06-01");
+            }
+            else
+            {
+                request.Headers.Add("Authorization", $"Bearer {apiKey}");
+            }
+
+            var response = await _httpClient.SendAsync(request);
+            var responseJson = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return $"⚠️ API Error ({response.StatusCode}): {responseJson}";
+            }
+
+            using var doc = JsonDocument.Parse(responseJson);
+            
+            string? assistantMessage;
+            if (provider == "Anthropic")
+            {
+                // Anthropic response format
+                assistantMessage = doc.RootElement
+                    .GetProperty("content")[0]
+                    .GetProperty("text")
+                    .GetString();
+            }
+            else
+            {
+                // OpenAI-compatible response format
+                assistantMessage = doc.RootElement
+                    .GetProperty("choices")[0]
+                    .GetProperty("message")
+                    .GetProperty("content")
+                    .GetString();
+            }
+
+            return assistantMessage ?? "No response received.";
+        }
+        catch (HttpRequestException ex)
+        {
+            return $"⚠️ Connection Error: Could not reach {provider} API\n\nDetails: {ex.Message}";
+        }
+        catch (TaskCanceledException)
+        {
+            return $"⚠️ Request timed out while waiting for {provider} response.";
+        }
+        catch (JsonException ex)
+        {
+            return $"⚠️ Invalid response from {provider}. Details: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            return $"⚠️ Error with {provider}: {ex.Message}";
+        }
+    }
+
+    /// <summary>
+    /// Send message to local BitNet llama-server
+    /// </summary>
+    private async Task<string> SendToLocalBitNetAsync(string userMessage, List<ChatMessage>? conversationHistory = null)
+    {
         try
         {
             var settings = App.SettingsService;
