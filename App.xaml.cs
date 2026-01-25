@@ -220,7 +220,7 @@ public partial class App : Application
             // Create and show dialog
             var dialog = new ContentDialog
             {
-                Title = _engineManager.GetMissingDependencyTitle(),
+                Title = _engineManager?.GetMissingDependencyTitle() ?? "Missing Dependencies",
                 Content = new ScrollViewer
                 {
                     Content = content,

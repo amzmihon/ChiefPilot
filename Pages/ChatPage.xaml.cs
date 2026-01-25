@@ -28,10 +28,8 @@ public sealed partial class ChatPage : Page
     public ChatViewModel ViewModel { get; }
     private bool _isServerReady;
     private bool _isFeaturesMenuOpen;
-    private bool _isRecording;
     private bool _isVoiceCallActive;
     private bool _isFirstLoad = true;
-    private bool _isSpeechInitialized;
 
     public ChatPage()
     {
