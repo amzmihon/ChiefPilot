@@ -8,9 +8,6 @@
   <strong>Your Local AI Assistant Powered by BitNet b1.58 2B4T</strong>
 </p>
 
-
-
-
 <p align="center">
   <a href="#-quick-download">Download</a> &bull;
   <a href="#-features">Features</a> &bull;
@@ -21,39 +18,22 @@
   <a href="#-credits">Credits</a>
 </p>
 
-
 <p align="center">
-  <img src="https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet" alt=".NET 9"/>
-  <img src="https://img.shields.io/badge/WinUI-3.0-0078D4?style=for-the-badge&logo=windows" alt="WinUI 3"/>
+  <img src="https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&amp;logo=dotnet" alt=".NET 9"/>
   <img src="https://img.shields.io/badge/BitNet-b1.58%202B4T-FF6B6B?style=for-the-badge" alt="BitNet"/>
-  <img src="https://img.shields.io/badge/Platform-Windows%20x64-00A4EF?style=for-the-badge&logo=windows" alt="Windows x64"/>
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-00A4EF?style=for-the-badge&amp;logo=windows" alt="Windows x64"/>
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License"/>
 </p>
 
----
-
-## Quick Download
-
-> **Just download, extract, and run - No installation required!**
-
-| Download | Description |
-|----------|-------------|
-| [**ChiefPilot Portable (OneDrive)**](https://1drv.ms/f/c/b9ad3fcc2084c860/IgBSuyB-oNUaSIkOaIDOGegYAfHlWV4mDgII52AolBzplxA?e=rCw3yF) | **Recommended** - Ready-to-run portable package with all dependencies |
-| [GitHub Releases](https://github.com/amzmihon/ChiefPilot/releases) | Source code and release notes |
-
-### What's Included in Portable Package
-- [x] ChiefPilot application
-- [x] .NET 9 Runtime (bundled)
-- [x] Windows App SDK (bundled)
-- [x] All VC++ Runtime DLLs (bundled)
-- [x] BitNet AI Engine (llama-server)
-- [ ] AI Model - Download separately (~1.1 GB) - See [Installation](#-installation)
+<p align="center">
+  <sub>Powered by Microsoft BitNet b1.58 2B4T | Vibe Coded with GitHub Copilot</sub>
+</p>
 
 ---
 
 ## Overview
 
-**ChiefPilot** is a professional-grade, privacy-first AI assistant that runs entirely on your local machine. Built with modern Windows 11 UI (WinUI 3 with Mica Alt backdrop) and powered by Microsoft's revolutionary **BitNet b1.58 2B4T** 1-bit quantization technology, it delivers impressive AI capabilities without requiring a GPU or internet connection.
+**ChiefPilot** is a powerful desktop AI assistant that runs entirely on your local machine. Built with modern Windows 11 UI (WinUI 3 with Mica Alt backdrop) and powered by Microsoft's revolutionary **BitNet b1.58 2B4T** 1-bit quantization technology, it delivers impressive AI capabilities without requiring a GPU or internet connection.
 
 > **Vibe Coded with GitHub Copilot** - This entire application was developed through collaborative AI-assisted programming with GitHub Copilot, showcasing the future of human-AI development workflows.
 
@@ -62,6 +42,25 @@
   <br>
   <em>ChiefPilot running on Windows 11 with Mica backdrop</em>
 </p>
+
+---
+
+## Quick Download
+
+> **One-click download, extract, and run - No installation required!**
+
+| Download | Description |
+|----------|-------------|
+| [**OneDrive (Portable)**](https://1drv.ms/u/s!AolBzplxAIDOGegYAfHlWV4mDgII52?e=rCw3yF) | **Recommended** - Ready-to-run portable package with all dependencies |
+| [**GitHub Releases**](https://github.com/amzmihon/ChiefPilot/releases) | Source code and release notes |
+
+### What's Included in the Portable Package
+
+- **ChiefPilot Application** - Main WinUI 3 application
+- **.NET 9 Runtime** - Self-contained, no separate installation needed
+- **All VC++ Runtime DLLs** - Bundled for portability
+- **BitNet AI Engine** - llama-server for local inference
+- **AI Model** - Download separately (~1.1 GB) - See Installation section
 
 ---
 
@@ -199,491 +198,355 @@ ChiefPilot supports both **local AI** (BitNet) and **cloud AI** providers, givin
 
 ### How to Enable External LLM
 
-1. Go to **Settings** ? **External LLM** section
-2. Turn ON **"Use External LLM"**
-3. Enter your **API Key**
-4. Select your **Provider** (Grok, OpenAI, Anthropic, or Custom)
-5. (Optional) Change the **Model** name
-6. Start chatting!
+1. Go to **Settings** then **External LLM**
+2. Toggle **Enable External LLM** to On
+3. Select your provider or enter custom endpoint
+4. Enter your API key
+5. Test the connection
 
-### Smart Routing Logic
+### External LLM vs Local BitNet
 
-ChiefPilot intelligently routes your messages:
-
-```
-???????????????????????????????????????????????????????????????????????
-?                     USER SENDS MESSAGE                              ?
-???????????????????????????????????????????????????????????????????????
-                              ?
-                              ?
-???????????????????????????????????????????????????????????????????????
-?  SMART ROUTER: Is this an identity question?                        ?
-?  (what is my name, what is your name, who created this, etc.)      ?
-???????????????????????????????????????????????????????????????????????
-                              ?
-                     YES      ?      NO
-                      ?       ?       ?
-                      ?       ?       ?
-????????????????????  ?  ???????????????????????????????????????????????
-? Return direct    ?  ?  ?  CHECK SETTINGS:                            ?
-? answer from      ?  ?  ?  UseExternalLLM == true                     ?
-? configured       ?  ?  ?  AND                                        ?
-? settings         ?  ?  ?  ApiKey is not empty?                       ?
-? (no AI needed)   ?  ?  ?                                             ?
-????????????????????  ?  ???????????????????????????????????????????????
-                      ?                      ?
-                      ?             YES      ?      NO
-                      ?              ?       ?       ?
-                      ?              ?       ?       ?
-                      ?  ?????????????????????  ????????????????????????
-                      ?  ? EXTERNAL LLM     ??  ? LOCAL BITNET         ?
-                      ?  ? ???????????????? ??  ? ???????????????????? ?
-                      ?  ? • Grok API       ??  ? • llama-server       ?
-                      ?  ? • OpenAI API     ??  ? • localhost:9999     ?
-                      ?  ? • Claude API     ??  ? • No internet needed ?
-                      ?  ? • Custom API     ??  ? • 100% offline       ?
-                      ?  ?????????????????????  ????????????????????????
-                      ?          ?           ?           ?
-                      ????????????????????????????????????
-                                       ?
-                                       ?
-???????????????????????????????????????????????????????????????????????
-?                     RESPONSE TO USER                                ?
-???????????????????????????????????????????????????????????????????????
+```mermaid
+flowchart LR
+    A[User Query] --> B{LLM Selection}
+    B -->|Local| C[BitNet b1.58 2B4T]
+    B -->|Cloud| D[External LLM API]
+    C --> E[Local Processing]
+    D --> F[Cloud Processing]
+    E --> G[Response]
+    F --> G
 ```
 
-### Status Bar Indicators
-
-The title bar shows which AI mode is active:
-
-| Mode | Indicator |
-|------|-----------|
-| **Local BitNet** | ?? `Connected` |
-| **Local BitNet (offline)** | ?? `Disconnected` |
-| **Grok API** | ?? `Grok API` + ?? `Connected` |
-| **OpenAI API** | ?? `OpenAI API` + ?? `Connected` |
-| **Claude API** | ?? `Claude API` + ?? `Connected` |
-
-### When to Use Each Mode
-
-| Use Case | Recommended Mode |
-|----------|------------------|
-| **Privacy-critical tasks** | Local BitNet |
-| **Offline usage** | Local BitNet |
-| **Complex reasoning** | External LLM (Grok/GPT-4/Claude) |
-| **Creative writing** | External LLM |
-| **Code generation** | External LLM |
-| **Simple Q&A** | Local BitNet |
-| **System info queries** | Local BitNet (uses tools) |
+| Feature | Local BitNet | External LLM |
+|---------|--------------|--------------|
+| **Privacy** | 100% Local | Data sent to cloud |
+| **Speed** | CPU dependent | Fast (cloud) |
+| **Cost** | Free | API costs apply |
+| **Offline** | Yes | No |
+| **Capabilities** | 2B parameters | Varies (70B+) |
 
 ---
 
-## Built-in Tools & Smart Router
+## Built-in Tools and Smart Router
 
-ChiefPilot includes a **Smart Tool Router** that automatically detects question types and executes appropriate tools locally - no AI inference needed for factual queries!
+ChiefPilot includes a sophisticated tool routing system that automatically detects query intent and routes to the appropriate handler.
 
-### ??? Available Tools
+### System Architecture
 
-#### ? Time & Date (Always Available)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `get_time` | "What time is it?" | Returns current time |
-| `get_date` | "What's today's date?" | Returns current date |
-| `get_datetime` | "What day is it today?" | Returns full date and time |
-
-#### ?? Math Engine (Always Available)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `calculate` | "What is 25 * 4?", "Calculate 100/5" | Evaluates mathematical expressions |
-| `math` | "2^10", "sqrt(144)", "sin(45)" | Supports advanced math functions |
-
-**Supported Operations:** `+`, `-`, `*`, `/`, `^` (power), `sqrt()`, `sin()`, `cos()`, `tan()`, `log()`, `abs()`, `%` (modulo)
-
-#### ?? System Information (Always Available)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `system_info` | "System specs?", "What are my PC specs?" | Full system overview |
-| `cpu_info` | "What CPU do I have?", "Processor info" | CPU details and usage |
-| `memory_info` | "How much RAM?", "Memory usage" | RAM total/available/usage |
-| `disk_info` | "Disk space?", "Storage info" | Disk capacity and free space |
-
-#### ?? File Operations (Requires Permission)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `list_files` | "List files in C:\Users" | Lists directory contents |
-| `read_file` | "Read config.txt" | Reads file contents |
-| `file_exists` | "Does file.txt exist?" | Checks if file exists |
-
-> ?? Requires **File Upload** permission in Settings
-
-#### ?? Network Tools (Requires Permission)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `ping` | "Ping google.com" | Tests network connectivity |
-| `get_ip` | "What's my IP address?" | Shows local IP address |
-
-> ?? Requires **Terminal Access** permission in Settings
-
-#### ?? Process Information (Requires Permission)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `list_processes` | "List running processes" | Shows active processes |
-| `process_info` | "Info about chrome.exe" | Details about specific process |
-
-> ?? Requires **Terminal Access** permission in Settings
-
-#### ?? Utilities (Always Available)
-| Tool | Trigger Examples | Description |
-|------|------------------|-------------|
-| `random_number` | "Random number 1-100" | Generates random number |
-| `uuid` | "Generate a UUID" | Creates unique identifier |
-| `base64_encode` | "Encode 'hello' to base64" | Base64 encoding |
-| `base64_decode` | "Decode 'aGVsbG8='" | Base64 decoding |
-
-### ?? Smart Router Flow
-
-```
-???????????????????????????????????????????????????????????????????????
-?                     USER ASKS A QUESTION                            ?
-???????????????????????????????????????????????????????????????????????
-                              ?
-                              ?
-???????????????????????????????????????????????????????????????????????
-?  SMART ROUTER ANALYSIS                                              ?
-?  ?????????????????????                                              ?
-?  1. Check for math expressions (2+2, sqrt(16), etc.)               ?
-?  2. Check for time/date queries                                     ?
-?  3. Check for system info requests                                  ?
-?  4. Check for file operations                                       ?
-?  5. Check for network commands                                      ?
-?  6. Check for process queries                                       ?
-???????????????????????????????????????????????????????????????????????
-                              ?
-              ?????????????????????????????????
-              ?                               ?
-        TOOL DETECTED                   NO TOOL NEEDED
-              ?                               ?
-              ?                               ?
-???????????????????????????     ???????????????????????????
-?  CHECK PERMISSIONS      ?     ?  SEND TO AI             ?
-?  ???????????????????    ?     ?  (BitNet or External)   ?
-?  • File Access?         ?     ???????????????????????????
-?  • Terminal Access?     ?
-?  • Tools Enabled?       ?
-???????????????????????????
-              ?
-      ?????????????????
-      ?               ?
-  PERMITTED       DENIED
-      ?               ?
-      ?               ?
-????????????????? ?????????????????
-? EXECUTE TOOL  ? ? SHOW ERROR    ?
-? Return Result ? ? "Permission   ?
-? Instantly     ? ?  required"    ?
-????????????????? ?????????????????
+```mermaid
+flowchart TB
+    A[User Input] --> B[Smart Router]
+    B --> C{Intent Detection}
+    C -->|Math Query| D[Math Engine]
+    C -->|Time/Date| E[DateTime Tools]
+    C -->|System Info| F[System Tools]
+    C -->|Web Search| G[Bing Search]
+    C -->|Weather| H[Weather API]
+    C -->|General| I[AI Model]
+    D --> J[Response]
+    E --> J
+    F --> J
+    G --> J
+    H --> J
+    I --> J
 ```
 
-### Permission Levels
+### Available Tools
 
-| Category | Required Setting | Default |
-|----------|-----------------|---------|
-| **General** (time, date, random) | None | ? Always On |
-| **Math** (calculate) | None | ? Always On |
-| **System Info** (CPU, RAM, disk) | None | ? Always On |
-| **File Access** | Enable File Upload | ? Off |
-| **Network** | Enable Terminal Access | ? Off |
-| **Process** | Enable Terminal Access | ? Off |
-| **Advanced** | Enable Tools | ? On |
+| Tool | Trigger Examples | Description |
+|------|------------------|-------------|
+| `math` | "2^10", "sqrt(144)", "sin(45)" | Advanced calculator with functions |
+| `time` | "What time is it?", "Current time" | Returns system time |
+| `date` | "What's today's date?" | Returns current date |
+| `day` | "What day is it?" | Returns day of week |
+| `random` | "Random number 1-100" | Generates random numbers |
+| `sysinfo` | "CPU info", "System specs" | Hardware information |
+| `weather` | "Weather in Tokyo" | Current weather data |
+| `websearch` | "Search for AI news" | Bing web search |
+
+### Math Engine Capabilities
+
+```mermaid
+mindmap
+  root((Math Engine))
+    Basic Operations
+      Addition
+      Subtraction
+      Multiplication
+      Division
+    Advanced Functions
+      Power
+      Square Root
+      Cube Root
+    Trigonometry
+      sin
+      cos
+      tan
+    Logarithms
+      log
+      ln
+      log10
+    Constants
+      pi
+      e
+    Other
+      abs
+      modulo
+      factorial
+```
+
+### System Information Tools
+
+| Category | Information Provided |
+|----------|---------------------|
+| **CPU** | Processor name, cores, speed |
+| **RAM** | Total, available, usage % |
+| **GPU** | Graphics card name, VRAM |
+| **OS** | Windows version, build |
+| **Storage** | Drive sizes, free space |
+
+---
+
+## Smart Router Configuration
+
+### Tool Requirements
+
+| Tool | Settings Required | External Access |
+|------|-------------------|-----------------|
+| **General** (time, date, random) | None | None |
+| **Math** | None | None |
+| **System Info** | None | None |
+| **Weather** | API Key | Internet |
+| **Web Search** | API Key | Internet |
+| **AI Response** | Model loaded | Depends |
+
+### Settings Matrix
+
+| Category | Setting | Default | Options |
+|----------|---------|---------|---------|
+| **General** | Enable Tools | On | On/Off |
+| **Advanced** | Enable Tools | On | On/Off |
+| **Privacy** | Terminal Access | Off | On/Off |
+| **Privacy** | Screen Access | Off | On/Off |
 
 ---
 
 ## Installation
 
-> For detailed step-by-step instructions, see [QUICKSTART.md](QUICKSTART.md)
+> For detailed step-by-step instructions, see the sections below.
 
-### Option 1: Download Portable Package (Recommended)
+### Option 1: Portable Package (Recommended)
 
-1. **Download** the portable package from [OneDrive](https://1drv.ms/f/c/b9ad3fcc2084c860/IgBSuyB-oNUaSIkOaIDOGegYAfHlWV4mDgII52AolBzplxA?e=rCw3yF)
-2. **Extract** the ZIP file to any folder
-3. **Download the AI Model** (see below)
-4. **Run** `!START_CHIEFPILOT.bat` or `app\ChiefPilot.exe`
+1. Download from [OneDrive](https://1drv.ms/u/s!AolBzplxAIDOGegYAfHlWV4mDgII52?e=rCw3yF)
+2. Extract to any folder
+3. Download the AI model (see below)
+4. Run `ChiefPilot.exe`
 
 ### Option 2: Build from Source
 
-```bash
+```powershell
 # Clone the repository
 git clone https://github.com/amzmihon/ChiefPilot.git
 cd ChiefPilot
 
-# Restore packages
+# Restore dependencies
 dotnet restore
 
-# Build
-dotnet build -c Debug -p:Platform=x64
+# Build the application
+dotnet build --configuration Release
 
-# Run
-dotnet run
+# Run the application
+dotnet run --project ChiefPilot
 ```
 
-### Download the AI Model (REQUIRED)
+### Download the AI Model
 
-The BitNet model (~1.1 GB) is **required** but not included due to size.
+The BitNet b1.58 2B4T model is required for local AI inference.
 
-**[Download ggml-model-i2_s.gguf from Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/blob/main/ggml-model-i2_s.gguf)**
+1. Download from [Hugging Face](https://huggingface.co/microsoft/bitnet-b1.58-2B4T-GGUF)
+2. Place `bitnet-b1.58-2B4T.gguf` in the `Engine/BitNet/models/` folder
+3. Ensure `llama-server.exe` is in `Engine/BitNet/`
 
-**Direct download link:**
-```
-https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf/resolve/main/ggml-model-i2_s.gguf
-```
-
-**Place the model file here:**
-```
-ChiefPilot-Portable/
-  app/
-    Engine/
-      BitNet/
-        models/
-          bitnet-b1.58-2B-4T-gguf/
-            ggml-model-i2_s.gguf  <-- PUT IT HERE!
-```
-
-### System Requirements
-
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
-| **OS** | Windows 10 (1809) | Windows 11 |
-| **CPU** | x64 processor | AMD Ryzen 7 / Intel Core i7 |
-| **RAM** | 8 GB | 16 GB |
-| **Storage** | 2 GB | 4 GB (with model) |
-| **GPU** | Not required | - |
-
----
-
-## Architecture
+### Model Folder Structure
 
 ```
 ChiefPilot/
-|-- Assets/                    # App icons and images
-|-- Engine/                    # BitNet inference engine
-|   |-- llama-server.exe       # Llama.cpp server
-|   |-- *.dll                  # Runtime libraries
-|   +-- BitNet/models/         # AI model files (.gguf)
-|-- media/                     # Screenshots and media
-|-- Models/                    # Data models
-|   +-- ChatMessage.cs
-|-- Pages/                     # UI Pages
-|   |-- ChatPage.xaml(.cs)     # Main chat interface
-|   |-- HistoryPage.xaml(.cs)  # Chat history
-|   +-- SettingsPage.xaml(.cs) # All settings
-|-- Services/                  # Core services
-|   |-- BitNetService.cs       # AI communication
-|   |-- EngineManager.cs       # Server lifecycle
-|   +-- SettingsService.cs     # Settings persistence
-|-- ViewModels/                # MVVM ViewModels
-|   +-- ChatViewModel.cs
-|-- App.xaml(.cs)              # Application entry
-|-- MainWindow.xaml(.cs)       # Main window shell
-+-- ChiefPilot.csproj          # Project file
+    Engine/
+        BitNet/
+            llama-server.exe
+            models/
+                bitnet-b1.58-2B4T.gguf
+    ChiefPilot.exe
+    ...
+```
+
+---
+
+## Project Architecture
+
+### Solution Structure
+
+```mermaid
+graph TB
+    subgraph ChiefPilot["ChiefPilot Solution"]
+        A[App.xaml] --> B[MainWindow.xaml]
+        B --> C[NavigationView]
+        C --> D[ChatPage]
+        C --> E[HistoryPage]
+        C --> F[SettingsPage]
+    end
+    
+    subgraph ViewModels["ViewModels"]
+        G[ChatViewModel]
+        H[SettingsViewModel]
+    end
+    
+    subgraph Services["Services"]
+        I[LlamaService]
+        J[SpeechService]
+        K[ToolRouterService]
+        L[ExternalLLMService]
+    end
+    
+    D --> G
+    F --> H
+    G --> I
+    G --> J
+    G --> K
+    G --> L
 ```
 
 ### Key Components
 
-| Component | Purpose |
-|-----------|---------|
-| **EngineManager** | Manages BitNet server lifecycle with Windows Job Objects for clean termination |
-| **BitNetService** | HTTP client for llama-server API communication |
-| **SettingsService** | JSON-based settings with 50+ configurable options |
+| Component | Description |
+|-----------|-------------|
+| **App.xaml(.cs)** | Application entry point and global resources |
+| **MainWindow.xaml** | Main window with navigation |
+| **ChatPage.xaml** | Chat interface with message display |
+| **SettingsPage.xaml** | All configuration options |
 | **ChatViewModel** | Observable collection for real-time chat updates |
+| **LlamaService** | BitNet server management and API |
+| **ToolRouterService** | Smart query routing and tool execution |
+
+### Data Flow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant V as ViewModel
+    participant R as Router
+    participant T as Tools
+    participant L as LLM
+    
+    U->>V: Enter message
+    V->>R: Route query
+    R->>R: Detect intent
+    alt Tool detected
+        R->>T: Execute tool
+        T-->>R: Tool result
+    else AI query
+        R->>L: Forward to LLM
+        L-->>R: AI response
+    end
+    R-->>V: Response
+    V-->>U: Display message
+```
 
 ---
 
 ## Configuration
 
 ### Settings Location
+
 ```
 %LOCALAPPDATA%\ChiefPilot\settings.json
 ```
 
 ### Key Settings
 
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `Theme` | System | Dark, Light, or System |
+| `Temperature` | 0.7 | AI response randomness |
+| `MaxTokens` | 2048 | Maximum response length |
+| `Threads` | Auto | CPU threads for inference |
+| `ContextSize` | 4096 | Token context window |
+
+### Model Configuration
+
 ```json
 {
-  "BotName": "ChiefPilot",
-  "Temperature": 0.7,
-  "TopK": 40,
-  "TopP": 0.95,
-  "ThreadCount": 8,
-  "MaxTokens": 2048,
-  "ContextSize": 2048,
-  "ServerUrl": "http://127.0.0.1:9999"
+  "ModelPath": "Engine/BitNet/models/bitnet-b1.58-2B4T.gguf",
+  "ServerPath": "Engine/BitNet/llama-server.exe",
+  "Port": 8080,
+  "Threads": 8,
+  "ContextSize": 4096
 }
 ```
-
-### Server Configuration
-
-The BitNet server runs on:
-- **Host:** 127.0.0.1 (localhost only)
-- **Port:** 9999
-- **Protocol:** HTTP REST API
-- **Endpoints:** `/completion`, `/health`
-
----
-
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Enter` | Send message |
-| `Ctrl+Enter` | Send message |
-| `Shift+Enter` | New line |
 
 ---
 
 ## Troubleshooting
 
-### ?? Speech Recognition Not Working
+### AI Server Not Starting
 
-If you get an error like "Failed to start speech recognition" or "Speech recognition is not available", follow these steps:
+1. **Check model file** - Ensure `bitnet-b1.58-2B4T.gguf` is in the correct location
+2. **Check server executable** - Verify `llama-server.exe` exists in `Engine/BitNet/`
+3. **Port conflict** - Check if port 8080 is already in use
+4. **Antivirus** - Some AV software may block the server
 
-#### Option 1: Enable Online Speech Recognition (Most Common Fix)
+### Slow Response Times
 
-1. Open **Windows Settings** (Win + I)
-2. Go to **Privacy & Security** ? **Speech**
-3. Turn **ON** "Online speech recognition"
+1. **Increase threads** - Go to Settings then Performance then Thread Count
+2. **Reduce context size** - Lower context window saves memory
+3. **Close other apps** - Free up CPU resources
+4. **Check temperature** - Ensure CPU isn't thermal throttling
 
-#### Option 2: Enable Microphone Access
+### External LLM Not Working
 
-1. Open **Windows Settings** (Win + I)
-2. Go to **Privacy & Security** ? **Microphone**
-3. Turn **ON** "Microphone access"
-4. Turn **ON** "Let apps access your microphone"
-5. Make sure **"Let desktop apps access your microphone"** is **ON**
+1. **Check API Key** - Make sure your API key is correct
+2. **Verify endpoint** - Confirm the API endpoint URL
+3. **Test connection** - Use the "Test Connection" button in settings
+4. **Check internet** - Ensure you have network connectivity
 
-#### Option 3: Check Windows Speech Recognition
+### Application Won't Start
 
-1. Open **Windows Settings** (Win + I)
-2. Search for **"Speech"**
-3. Go to **Speech** settings
-4. Make sure speech recognition is enabled
-
-#### Option 4: Install Speech Recognition Language
-
-1. Open **Windows Settings** (Win + I)
-2. Go to **Time & Language** ? **Language & region**
-3. Click on your language (e.g., English)
-4. Click **Language options**
-5. Download **Speech** if not installed
-
-### ?? Server Connection Issues
-
-If the app shows "Disconnected" or cannot connect to the AI server:
-
-1. **Check if llama-server is running**
-   - Look for `llama-server.exe` in Task Manager
-   - If not running, restart ChiefPilot or run `!START_CHIEFPILOT.bat`
-
-2. **Check the port**
-   - Default port is `9999`
-   - Make sure no other application is using this port
-
-3. **Firewall settings**
-   - Allow `llama-server.exe` through Windows Firewall if prompted
-
-4. **Model file missing**
-   - Ensure `ggml-model-i2_s.gguf` is in the correct location
-   - See [Download the AI Model](#download-the-ai-model-required)
-
-### ?? External LLM Not Working
-
-If external LLM (Grok, OpenAI, etc.) is not responding:
-
-1. **Check API Key** - Make sure your API key is correctly entered in Settings
-2. **Check Internet Connection** - External LLMs require internet access
-3. **Verify Provider** - Ensure you selected the correct provider (Grok, OpenAI, Anthropic)
-4. **Check API Limits** - Your API key may have hit rate limits or expired
+1. **VC++ Runtime** - Install [Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe)
+2. **.NET Runtime** - The portable version includes this, but check if corrupted
+3. **Run as Admin** - Try running with administrator privileges
+4. **Check logs** - Look in `%LOCALAPPDATA%\ChiefPilot\logs\`
 
 ---
 
-## Credits and Acknowledgments
+## Credits
 
-### Developer
+### Core Technologies
 
-<table>
-  <tr>
-    <td align="center">
-      <a href="https://github.com/amzmihon">
-        <img src="https://github.com/amzmihon.png" width="100px;" alt="amzmihon"/>
-        <br />
-        <sub><b>amzmihon</b></sub>
-      </a>
-      <br />
-      <sub>Lead Developer and Architect</sub>
-    </td>
-  </tr>
-</table>
+- [**Microsoft BitNet**](https://huggingface.co/microsoft/bitnet-b1.58-2B4T-GGUF) - Revolutionary 1-bit quantization
+- [**llama.cpp**](https://github.com/ggerganov/llama.cpp) - High-performance inference engine
+- [**WinUI 3**](https://github.com/microsoft/microsoft-ui-xaml) - Modern Windows UI framework
+- [**.NET 9**](https://dotnet.microsoft.com/) - Cross-platform development framework
 
-### Developed with GitHub Copilot
+### Open Source Community
 
-This application was **vibe coded** with **GitHub Copilot** - showcasing the power of AI-assisted development. The entire codebase, from the WinUI 3 interface to the complex EngineManager with Windows Job Objects, was crafted through collaborative human-AI programming.
+Special thanks to all contributors and open-source projects that made ChiefPilot possible.
 
-> *"The future of software development is not AI replacing developers, but AI empowering developers to build faster and better."*
+### Development
 
-### Special Thanks
-
-#### Microsoft
-- **BitNet** - Revolutionary 1-bit quantization technology
-- **BitNet b1.58 2B4T** - The efficient 2-billion parameter model
-- **.NET 9** - Modern, fast, cross-platform framework
-- **WinUI 3** - Beautiful Windows 11 native UI
-- **GitHub Copilot** - AI pair programmer
-
-#### Open Source Community
-- **llama.cpp** - Efficient C++ inference engine
-- **GGML** - Tensor library for machine learning
+This project was **Vibe Coded** with [GitHub Copilot](https://github.com/features/copilot), demonstrating the power of AI-assisted software development.
 
 ---
 
 ## License
 
-```
-MIT License
-
-Copyright (c) 2026 amzmihon
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
----
-
-## Links
-
-- [GitHub Repository](https://github.com/amzmihon/ChiefPilot)
-- [Download Portable Version](https://1drv.ms/f/c/b9ad3fcc2084c860/IgBSuyB-oNUaSIkOaIDOGegYAfHlWV4mDgII52AolBzplxA?e=rCw3yF)
-- [BitNet by Microsoft](https://github.com/microsoft/BitNet)
-- [llama.cpp](https://github.com/ggerganov/llama.cpp)
-- [Hugging Face Model](https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf)
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
 ---
 
 <p align="center">
-  <strong>Built with love by amzmihon</strong>
+  <img src="Assets/chiefpilot-banner.png" alt="ChiefPilot" width="400"/>
+  <br>
+  <sub>Made with love for the Windows AI community</sub>
   <br>
   <sub>Powered by Microsoft BitNet b1.58 2B4T | Vibe Coded with GitHub Copilot</sub>
 </p>
