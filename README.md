@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Assets/chiefpilot-banner.png" alt="ChiefPilot Banner" width="800"/>
+  <img src="media/chiefpilot-banner.png" alt="ChiefPilot Banner" width="800"/>
 </p>
 
 <h1 align="center">ChiefPilot</h1>
@@ -66,42 +66,118 @@
 
 ## Screenshots
 
-### Main Chat Interface
-<p align="center">
-  <img src="media/how%20to%20start%20the%20ChiefPilot.png" alt="Chat Interface" width="700"/>
-</p>
+### 📥 Getting Started Guide
 
-### Settings and Configuration
 <p align="center">
-  <img src="media/Features%20settings-1.png" alt="Settings Page 1" width="400"/>
-  <img src="media/Features%20settings-2.png" alt="Settings Page 2" width="400"/>
+  <img src="media/1-open%20the%20URL.png" alt="Step 1: Open the download URL" width="700"/>
+  <br><em>Step 1: Open the download URL</em>
 </p>
 
 <p align="center">
-  <img src="media/Features%20settings-3.png" alt="Settings Page 3" width="400"/>
-  <img src="media/Features%20settings-4.png" alt="Settings Page 4" width="400"/>
+  <img src="media/2-Select%20the%20vartion%20and%20click%20download.png" alt="Step 2: Select version and download" width="700"/>
+  <br><em>Step 2: Select the version and click download</em>
 </p>
 
 <p align="center">
-  <img src="media/Features%20settings-5.png" alt="Settings Page 5" width="400"/>
-  <img src="media/Features%20settings-6.png" alt="Settings Page 6" width="400"/>
+  <img src="media/3-After%20download%20the%20zip%20file%20extract%20the%20zip%20file.png" alt="Step 3: Extract the zip file" width="700"/>
+  <br><em>Step 3: Extract the downloaded zip file</em>
 </p>
 
-### File and Photo Upload Options
 <p align="center">
-  <img src="media/photos%20and%20files%20add%20options.png" alt="Upload Options" width="500"/>
+  <img src="media/4-after%20extracting%20open%20the%20folder%20and%20click%20on%20the%20'!START_CHIEFPILOT.bat'%20file%20to%20start.png" alt="Step 4: Run the start script" width="700"/>
+  <br><em>Step 4: Open the folder and click on '!START_CHIEFPILOT.bat' to start</em>
 </p>
 
-### Tested in Windows Sandbox (Portable Verification)
+<p align="center">
+  <img src="media/5-Or%20open%20the%20app%20folder%20and%20find%20the%20ChiefPilot.exe%20file%20and%20double%20check%20on%20it%20to%20run%20the%20application..png" alt="Step 5: Alternative - Run ChiefPilot.exe directly" width="700"/>
+  <br><em>Step 5 (Alternative): Open the app folder and run ChiefPilot.exe directly</em>
+</p>
+
+<p align="center">
+  <img src="media/6-Now%20you%20should%20see%20something%20like%20that%206-Now%20you%20should%20see%20something%20like%20that%20(Note-%20if%20you%20are%20using%20the%20application%20for%20the%201st%20time%20it%20might%20take%20some%20time%20depending%20on%20your%20hardware%20capabilities.png" alt="Step 6: Application loading" width="700"/>
+  <br><em>Step 6: Application loading (first launch may take some time depending on hardware)</em>
+</p>
+
+<p align="center">
+  <img src="media/7-now%20if%20you%20can%20see%20the%20green%20dot%20Connected%20that%20means%20BitNet%20b1.58%202B4T%20model%20os%20running%20on%20your%20computer%20and%20you%20are%20good%20to%20go..png" alt="Step 7: Connected and ready" width="700"/>
+  <br><em>Step 7: Green "Connected" dot means BitNet b1.58 2B4T is running - you're ready to go!</em>
+</p>
+
+---
+
+### 💬 Chat Interface & Features
+
+<p align="center">
+  <img src="media/7_1-you%20can%20check%20the%20capacity%20what%20it%20can%20do%20by%20just%20asking%20-what%20you%20can%20do.png" alt="AI Capabilities Demo" width="700"/>
+  <br><em>Ask "What can you do?" to discover ChiefPilot's capabilities</em>
+</p>
+
+<p align="center">
+  <img src="media/7_2-%20You%20can%20find%20all%20your%20chat%20History%20in%20the%20history%20page.png" alt="Chat History" width="700"/>
+  <br><em>Access all your chat history from the History page</em>
+</p>
+
+---
+
+### ⚙️ Settings & Configuration
+
+<p align="center">
+  <img src="media/8-Now%20in%20the%20setting%20page%20you%20can%20change%20the%20bot%20name,%20your%20name,%20system%20prompt,%20App%20them%20(by%20default%20it%20chose%20your%20window%20curent%20theme).png" alt="General Settings" width="700"/>
+  <br><em>General Settings: Customize bot name, your name, system prompt, and app theme</em>
+</p>
+
+<p align="center">
+  <img src="media/9-You%20can%20change%20app%20language%20by%20default%20it's%20english..png" alt="Language Settings" width="700"/>
+  <br><em>Language Settings: Change app language (English by default)</em>
+</p>
+
+<p align="center">
+  <img src="media/10-you%20can%20change%20how%20manny%20CPU%20Threads%20you%20wnat%20to%20use,%20max%20response%20lenth%20and%20context%20window%20size,%20also%20can%20see%20real-time%20system%20monitoring%20.png" alt="Performance Settings" width="700"/>
+  <br><em>Performance Settings: CPU threads, max response length, context window size, and real-time system monitoring</em>
+</p>
+
+<p align="center">
+  <img src="media/11-you%20can%20set%20password,%20manage%20user,%20select%20wher%20you%20want%20to%20save%20all%20your%20data,%20and%20select%20application%20features%20like%20image%20upload,%20file%20upload,%20terminal%20Access%20and%20screeen%20access.png" alt="Security & Features Settings" width="700"/>
+  <br><em>Security & Features: Password protection, user management, data location, and feature toggles</em>
+</p>
+
+<p align="center">
+  <img src="media/12-in%20the%20voice%20and%20language%20section%20you%20have%20Voice%20Activation,%20STT,%20TTS,%20TTS%20voice%20select,%20Voice%20Speed,%20Voice%20Preview,%20Add%20More%20Voice,%20Seamless%20Voice%20instruction%20(under%20development)%20and%20Voice%20Languages%20.png" alt="Voice & Language Settings" width="700"/>
+  <br><em>Voice & Language: Voice activation, STT, TTS, voice selection, speed control, and language options</em>
+</p>
+
+<p align="center">
+  <img src="media/13-in%20the%20server%20conuction%20settings%20you%20can%20use%20defrent%20port%20if%20you%20need%20to.png" alt="Server Settings" width="700"/>
+  <br><em>Server Settings: Configure custom port if needed</em>
+</p>
+
+<p align="center">
+  <img src="media/14-if%20you%20want%20to%20ant%20external%20LLM%20uou%20can%20use%20it%20by%20putting%20API%20key,%20model%20name,%20and%20API%20endpoint%20if%20needed.png" alt="External LLM Configuration" width="700"/>
+  <br><em>External LLM: Configure API key, model name, and endpoint for cloud AI providers</em>
+</p>
+
+<p align="center">
+  <img src="media/15-now%20you%20can%20use%20external%20LLM%20by%20api%20and%20it%20required%20internet,%20you%20can%20see%20in%20the%20immage%20there%20is%20a%20custom%20API%20icon%20in%20the%20top%20right%20and%20you%20also%20can%20see%20i%20am%20using%20external%20LLM.png" alt="External LLM in Action" width="700"/>
+  <br><em>External LLM in Action: Custom API icon indicates cloud AI is active</em>
+</p>
+
+<p align="center">
+  <img src="media/16-at%20lust%20in%20the%20about%20section%20you%20can%20find%20avout%20the%20application%20and%20you%20will%20find%20all%20links%20and%20download%20URL%20for%20the%20letest%20version%20and%20fill%20free%20to%20repoart%20any%20bug%20issues.png" alt="About Section" width="700"/>
+  <br><em>About: Application info, download links, version updates, and bug reporting</em>
+</p>
+
+---
+
+### 🧪 Testing & Performance
+
 <p align="center">
   <img src="media/testing%20in%20the%20Windows%20Sandbox.png" alt="Windows Sandbox Test" width="700"/>
-  <br>
-  <em>100% portable - works on clean Windows without any installation!</em>
+  <br><em>100% portable - works on clean Windows without any installation!</em>
 </p>
 
-### Performance on Intel i7-13700KF
 <p align="center">
   <img src="media/intel(R)%20i7-13700KF.jpeg" alt="Intel i7-13700KF Performance" width="500"/>
+  <br><em>Performance benchmark on Intel i7-13700KF</em>
 </p>
 
 ---
@@ -544,7 +620,7 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 ---
 
 <p align="center">
-  <img src="Assets/chiefpilot-banner.png" alt="ChiefPilot" width="400"/>
+  <img src="media/chiefpilot-banner.png" alt="ChiefPilot" width="400"/>
   <br>
   <sub>Made with love for the Windows AI community</sub>
   <br>
