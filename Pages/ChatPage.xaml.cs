@@ -449,7 +449,7 @@ public sealed partial class ChatPage : Page
                 Spacing = 6,
                 Children =
                 {
-                    new FontIcon { Glyph = "\uE8FB", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 },
+                    new FontIcon { Glyph = "\uE8FB", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 12 },
                     new TextBlock { Text = "Copied!", FontSize = 12 }
                 }
             };
@@ -465,7 +465,7 @@ public sealed partial class ChatPage : Page
                         Spacing = 6,
                         Children =
                         {
-                            new FontIcon { Glyph = "\uE8C8", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 },
+                            new FontIcon { Glyph = "\uE8C8", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 12 },
                             new TextBlock { Text = "Copy", FontSize = 12 }
                         }
                     };
@@ -496,7 +496,7 @@ public sealed partial class ChatPage : Page
                     Spacing = 6,
                     Children =
                     {
-                        new FontIcon { Glyph = "\uE767", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 },
+                        new FontIcon { Glyph = "\uE767", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 12 },
                         new TextBlock { Text = "Speak", FontSize = 12 }
                     }
                 };
@@ -510,7 +510,7 @@ public sealed partial class ChatPage : Page
                 Spacing = 6,
                 Children =
                 {
-                    new FontIcon { Glyph = "\uE71A", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 }, // Stop icon
+                    new FontIcon { Glyph = "\uE71A", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 12 }, // Stop icon
                     new TextBlock { Text = "Stop", FontSize = 12 }
                 }
             };
@@ -531,7 +531,7 @@ public sealed partial class ChatPage : Page
                         Spacing = 6,
                         Children =
                         {
-                            new FontIcon { Glyph = "\uE767", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe Fluent Icons"), FontSize = 12 },
+                            new FontIcon { Glyph = "\uE767", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Segoe MDL2 Assets"), FontSize = 12 },
                             new TextBlock { Text = "Speak", FontSize = 12 }
                         }
                     };

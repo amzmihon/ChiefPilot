@@ -37,7 +37,7 @@
                         Click="NewChatButton_Click"
                         Style="{StaticResource AccentButtonStyle}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE710;" FontFamily="Segoe Fluent Icons" FontSize="14"/>
+                        <FontIcon Glyph="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
                         <TextBlock Text="New Chat"/>
                     </StackPanel>
                 </Button>
@@ -45,7 +45,7 @@
                 <Button x:Name="ClearAllButton" 
                         Click="ClearAllButton_Click"
                         ToolTipService.ToolTip="Clear all history">
-                    <FontIcon Glyph="&#xE74D;" FontFamily="Segoe Fluent Icons" FontSize="14"/>
+                    <FontIcon Glyph="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="14"/>
                 </Button>
             </StackPanel>
         </Grid>
@@ -111,7 +111,7 @@
                                     Background="Transparent"
                                     Padding="4"
                                     ToolTipService.ToolTip="Delete conversation">
-                                <FontIcon Glyph="&#xE74D;" FontFamily="Segoe Fluent Icons" FontSize="12"
+                                <FontIcon Glyph="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12"
                                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
                             </Button>
                         </StackPanel>
@@ -127,7 +127,7 @@
                     HorizontalAlignment="Center" 
                     Spacing="16"
                     Visibility="Collapsed">
-            <FontIcon Glyph="&#xE81C;" FontFamily="Segoe Fluent Icons" FontSize="64" 
+            <FontIcon Glyph="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="64" 
                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             <TextBlock Text="No conversations yet" 
                        Style="{StaticResource SubtitleTextBlockStyle}"
