@@ -38,6 +38,9 @@ public sealed partial class MainWindow : Window
         // Apply saved theme
         ApplySavedTheme();
         
+        // Load the correct logo based on theme
+        UpdateAppLogo();
+        
         // Subscribe to language changes
         LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
         UpdateLocalizedUI();
@@ -113,6 +116,12 @@ public sealed partial class MainWindow : Window
     {
         var theme = App.SettingsService?.Theme ?? "Default";
         SetTheme(theme);
+        
+        // Listen for system theme changes when using "Default" theme
+        if (Content is FrameworkElement rootElement)
+        {
+            rootElement.ActualThemeChanged += (s, e) => UpdateAppLogo();
+        }
     }
 
     public void SetTheme(string theme)
@@ -125,8 +134,84 @@ public sealed partial class MainWindow : Window
                 "Dark" => ElementTheme.Dark,
                 _ => ElementTheme.Default
             };
+            
+            // Update logo when theme changes
+            UpdateAppLogo();
         }
     }
+    
+    /// <summary>
+    /// Updates the app logo based on current theme
+    /// </summary>
+    private void UpdateAppLogo()
+    {
+        try
+        {
+            // Determine if we're in dark or light theme
+            bool isDarkTheme = IsDarkTheme();
+            
+            // Select the appropriate logo file
+            string logoFileName = isDarkTheme ? "logo-dark.png" : "logo-light.png";
+            
+            // Get the path to the Assets folder
+            string assetsPath = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", logoFileName);
+            
+            if (System.IO.File.Exists(assetsPath))
+            {
+                var bitmap = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(assetsPath));
+                AppLogo.Source = bitmap;
+            }
+            else
+            {
+                // Fallback: try ms-appx URI
+                var uri = new Uri($"ms-appx:///Assets/{logoFileName}");
+                var bitmap = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(uri);
+                AppLogo.Source = bitmap;
+            }
+        }
+        catch
+        {
+            // If logo loading fails, hide the image element
+            AppLogo.Visibility = Visibility.Collapsed;
+        }
+    }
+    
+    /// <summary>
+    /// Determines if the current theme is dark
+    /// </summary>
+    private bool IsDarkTheme()
+    {
+        // Check the saved theme setting first
+        var savedTheme = App.SettingsService?.Theme ?? "Default";
+        
+        if (savedTheme == "Dark")
+            return true;
+        if (savedTheme == "Light")
+            return false;
+        
+        // For "Default", check the system theme
+        if (Content is FrameworkElement rootElement)
+        {
+            var actualTheme = rootElement.ActualTheme;
+            return actualTheme == ElementTheme.Dark;
+        }
+        
+        // Fallback: check Windows system theme
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            if (key != null)
+            {
+                var value = key.GetValue("AppsUseLightTheme");
+                if (value is int intValue)
+                    return intValue == 0; // 0 = dark theme
+            }
+        }
+        catch { }
+        
+        return false; // Default to light theme
+    }
+
 
     private void NavView_Loaded(object sender, RoutedEventArgs e)
     {

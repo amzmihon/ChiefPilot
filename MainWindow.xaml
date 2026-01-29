@@ -25,10 +25,11 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- App Icon -->
-            <FontIcon Grid.Column="0" Glyph="&#xE99A;" FontFamily="Segoe MDL2 Assets" 
-                      FontSize="14" Margin="12,0,0,0" VerticalAlignment="Center"
-                      Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+            <!-- App Logo (Theme-aware) -->
+            <Image x:Name="AppLogo" Grid.Column="0" 
+                   Width="20" Height="20" 
+                   Margin="12,0,0,0" VerticalAlignment="Center"
+                   Stretch="Uniform"/>
             
             <!-- App Title -->
             <TextBlock Grid.Column="1" Text="ChiefPilot" 
@@ -57,6 +58,7 @@
                 </StackPanel>
             </StackPanel>
         </Grid>
+
 
 
 

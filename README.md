@@ -1,4 +1,12 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/ChiefPilot-logo-for-dark-them.png">
+    <source media="(prefers-color-scheme: light)" srcset="media/ChiefPilot-logo-for-light-them.png">
+    <img src="media/ChiefPilot-logo-for-light-them.png" alt="ChiefPilot Logo" width="200"/>
+  </picture>
+</p>
+
+<p align="center">
   <img src="media/chiefpilot-banner.png" alt="ChiefPilot Banner" width="800"/>
 </p>
 
@@ -381,9 +389,107 @@ mindmap
 | **OS** | Windows version, build |
 | **Storage** | Drive sizes, free space |
 
+### 🖥️ Advanced Terminal Tools (Requires Terminal Access Permission)
+
+When **Terminal Access** is enabled in Settings, the AI gains access to powerful system information tools:
+
+| Tool | Description |
+|------|-------------|
+| `get_windows_version` | Detailed Windows version, build number |
+| `get_gpu_info` | Graphics card details, VRAM, driver version |
+| `get_bios_info` | BIOS manufacturer, version, serial |
+| `get_motherboard_info` | Motherboard model, manufacturer |
+| `get_network_adapters` | Network adapters, MAC addresses, speeds |
+| `get_wifi_networks` | Available WiFi networks nearby |
+| `get_battery_status` | Battery charge level, status (laptops) |
+| `get_display_info` | Monitor resolution, refresh rate |
+| `get_audio_devices` | Sound cards and audio devices |
+| `get_usb_devices` | Connected USB devices |
+| `get_installed_apps` | List of installed applications |
+| `get_startup_apps` | Applications that run at startup |
+| `get_services` | Windows services status |
+| `get_drivers` | Installed device drivers |
+| `get_hotfixes` | Installed Windows updates |
+| `get_environment_vars` | System environment variables |
+| `run_command` | Run whitelisted system commands |
+
+### 🔒 Security Analysis Tools
+
+ChiefPilot can act as your **security advisor** by analyzing your system:
+
+| Tool | Description |
+|------|-------------|
+| `security_scan` | **Comprehensive security report** - checks everything! |
+| `defender_status` | Windows Defender/antivirus status and signatures |
+| `firewall_status` | Firewall status for all network profiles |
+| `security_events` | Recent security events from Windows Event Log |
+| `user_accounts` | List all user accounts with details |
+| `admin_accounts` | List administrator and Remote Desktop users |
+| `uac_status` | User Account Control (UAC) settings |
+| `bitlocker_status` | BitLocker drive encryption status |
+| `password_policy` | Password policy configuration |
+| `failed_logins` | Recent failed login attempts |
+| `unsigned_drivers` | Find unsigned drivers (security risk) |
+| `suspicious_processes` | Check for suspicious running processes |
+| `auto_run_check` | Check auto-run/startup entries for malware |
+| `smb_status` | SMB file sharing security status |
+| `remote_desktop_status` | Remote Desktop configuration |
+| `windows_update_status` | Windows Update status |
+
+**Example Usage:**
+- "Is my computer secure?" → Runs comprehensive security scan
+- "Check for failed logins" → Shows unauthorized access attempts
+- "Is remote desktop enabled?" → Checks RDP configuration
+
+### 🔧 Network Troubleshooting (IT Support)
+
+When you can't access the internet, ChiefPilot can help diagnose the issue:
+
+| Tool | Description |
+|------|-------------|
+| `diagnose_network` | **Full network diagnostic report** |
+| `connection_issues` | Step-by-step internet troubleshooting |
+| `check_internet` | Test connectivity (ping, DNS, HTTPS) |
+| `check_dns` | Test DNS resolution |
+| `check_gateway` | Test gateway connectivity |
+| `check_dhcp` | Check DHCP configuration |
+| `adapter_diagnostics` | Detailed network adapter info |
+| `network_reset_guide` | Instructions to reset network stack |
+
+**Example Usage:**
+- "Why can't I access the internet?" → Runs `connection_issues` diagnostic
+- "Diagnose my network" → Full network diagnostic report
+- "How do I reset my network?" → Step-by-step reset guide
+
+### 🌐 Network Diagnostic Tools
+
+| Tool | Description |
+|------|-------------|
+| `traceroute(host)` | Trace route to host (shows hops) |
+| `nslookup(host)` | DNS lookup |
+| `netstat(filter)` | Network connections |
+| `arp_table` | ARP cache (IP→MAC) |
+| `routing_table` | IP routing table |
+| `dns_cache` | DNS resolver cache |
+| `port_check(host,port)` | Check if port is open |
+| `get_public_ip` | Get public IP address |
+| `firewall_rules(filter)` | Firewall rules |
+| `open_ports` | List listening ports |
+| `wifi_password(profile)` | Get saved WiFi password |
+
+#### Whitelisted Commands for `run_command`
+
+For security, only these commands are allowed:
+- `systeminfo`, `hostname`, `whoami`, `ver`
+- `ipconfig`, `ipconfig /all`, `netstat -an`, `tracert`
+- `tasklist`, `sc query`, `net start`
+- `wmic cpu get name`, `wmic diskdrive get model,size`
+- PowerShell: `Get-Process`, `Get-Service`, `Get-NetAdapter`, `Get-NetTCPConnection`, etc.
+
 ---
 
 ## Smart Router Configuration
+
 
 ### Tool Requirements
 
@@ -620,9 +726,24 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 ---
 
 <p align="center">
-  <img src="media/chiefpilot-banner.png" alt="ChiefPilot" width="400"/>
-  <br>
-  <sub>Made with love for the Windows AI community</sub>
-  <br>
-  <sub>Powered by Microsoft BitNet b1.58 2B4T | Vibe Coded with GitHub Copilot</sub>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="media/ChiefPilot-logo-for-dark-them.png">
+    <source media="(prefers-color-scheme: light)" srcset="media/ChiefPilot-logo-for-light-them.png">
+    <img src="media/ChiefPilot-logo-for-light-them.png" alt="ChiefPilot Logo" width="120"/>
+  </picture>
+</p>
+
+<p align="center">
+  <strong>Made with ❤️ by <a href="https://github.com/amzmihon">amzmihon</a></strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/WinUI_3-Fluent_Design-0078D4?style=flat-square&logo=windows" alt="WinUI 3"/>
+  <img src="https://img.shields.io/badge/.NET_9-512BD4?style=flat-square&logo=dotnet" alt=".NET 9"/>
+  <img src="https://img.shields.io/badge/Vibe_Coded-GitHub_Copilot-000000?style=flat-square&logo=github" alt="GitHub Copilot"/>
+  <img src="https://img.shields.io/badge/Local_AI-BitNet_b1.58_2B4T-FF6B6B?style=flat-square" alt="BitNet"/>
+</p>
+
+<p align="center">
+  <sub>🚀 Powered by Microsoft BitNet b1.58 2B4T | 🤖 Vibe Coded with GitHub Copilot | 💻 Built with WinUI 3 & .NET 9</sub>
 </p>

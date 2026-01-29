@@ -491,38 +491,132 @@ CRITICAL RULES - FOLLOW THESE STRICTLY:
             sb.AppendLine("- [TOOL:file_exists(path)] - Check if LOCAL file exists");
         }
         
-        // Network/Process tools - requires EnableTerminalAccess
+        // Network/Process/Terminal tools - requires EnableTerminalAccess
         if (settings?.EnableTerminalAccess ?? false)
         {
-            sb.AppendLine("- [TOOL:ping(host)] - Ping a host and get response time (requires full hostname like google.com)");
-            sb.AppendLine("- [TOOL:get_ip()] - Get THIS computer's local IP address (NOT external websites' IPs)");
+            sb.AppendLine();
+            sb.AppendLine("NETWORK & PROCESS TOOLS:");
+            sb.AppendLine("- [TOOL:ping(host)] - Ping a host and get response time");
+            sb.AppendLine("- [TOOL:get_ip()] - Get THIS computer's local IP address");
             sb.AppendLine("- [TOOL:list_processes()] - List THIS computer's running processes");
             sb.AppendLine("- [TOOL:process_info(name)] - Get info about a LOCAL process");
+            
+            sb.AppendLine();
+            sb.AppendLine("ADVANCED SYSTEM INFO TOOLS:");
+            sb.AppendLine("- [TOOL:get_windows_version()] - Get detailed Windows version info");
+            sb.AppendLine("- [TOOL:get_gpu_info()] - Get graphics card/GPU information");
+            sb.AppendLine("- [TOOL:get_bios_info()] - Get BIOS information");
+            sb.AppendLine("- [TOOL:get_motherboard_info()] - Get motherboard information");
+            sb.AppendLine("- [TOOL:get_network_adapters()] - Get network adapter details");
+            sb.AppendLine("- [TOOL:get_wifi_networks()] - Get available WiFi networks");
+            sb.AppendLine("- [TOOL:get_battery_status()] - Get battery info (laptops)");
+            sb.AppendLine("- [TOOL:get_display_info()] - Get monitor/display information");
+            sb.AppendLine("- [TOOL:get_audio_devices()] - Get audio device list");
+            sb.AppendLine("- [TOOL:get_usb_devices()] - Get connected USB devices");
+            sb.AppendLine("- [TOOL:get_installed_apps()] - Get list of installed applications");
+            sb.AppendLine("- [TOOL:get_startup_apps()] - Get startup applications");
+            sb.AppendLine("- [TOOL:get_services(filter)] - Get Windows services (optionally filter by name)");
+            sb.AppendLine("- [TOOL:get_drivers()] - Get installed drivers");
+            sb.AppendLine("- [TOOL:get_hotfixes()] - Get installed Windows updates");
+            sb.AppendLine("- [TOOL:get_environment_vars()] - Get environment variables");
+            sb.AppendLine("- [TOOL:run_command(cmd)] - Run a whitelisted system command");
+            
+            sb.AppendLine();
+            sb.AppendLine("NETWORK DIAGNOSTIC TOOLS:");
+            sb.AppendLine("- [TOOL:traceroute(host)] - Trace route to host (shows network hops)");
+            sb.AppendLine("- [TOOL:nslookup(host)] - DNS lookup for a hostname");
+            sb.AppendLine("- [TOOL:netstat(filter)] - Network connections (filter: all, listening, established)");
+            sb.AppendLine("- [TOOL:arp_table()] - Show ARP cache (IP to MAC mappings)");
+            sb.AppendLine("- [TOOL:routing_table()] - Show IP routing table");
+            sb.AppendLine("- [TOOL:dns_cache()] - Show DNS resolver cache");
+            sb.AppendLine("- [TOOL:get_mac_address()] - Get MAC addresses of network adapters");
+            sb.AppendLine("- [TOOL:port_check(host,port)] - Check if a port is open on a host");
+            sb.AppendLine("- [TOOL:get_public_ip()] - Get public IP address (requires internet)");
+            sb.AppendLine("- [TOOL:network_stats()] - Get network interface statistics");
+            sb.AppendLine("- [TOOL:firewall_rules(filter)] - Get firewall rules");
+            sb.AppendLine("- [TOOL:open_ports()] - List all open/listening ports");
+            sb.AppendLine("- [TOOL:get_proxy_settings()] - Get proxy configuration");
+            sb.AppendLine("- [TOOL:wifi_password(profile)] - Get saved WiFi password for a profile");
+            sb.AppendLine("- [TOOL:network_shares()] - List network shares");
+            
+            sb.AppendLine();
+            sb.AppendLine("SECURITY ANALYSIS TOOLS:");
+            sb.AppendLine("- [TOOL:security_scan()] - Comprehensive security analysis of the system");
+            sb.AppendLine("- [TOOL:defender_status()] - Windows Defender/antivirus status");
+            sb.AppendLine("- [TOOL:firewall_status()] - Firewall status for all profiles");
+            sb.AppendLine("- [TOOL:security_events(count)] - Recent security events from Event Log");
+            sb.AppendLine("- [TOOL:user_accounts()] - List all user accounts");
+            sb.AppendLine("- [TOOL:admin_accounts()] - List administrator accounts");
+            sb.AppendLine("- [TOOL:uac_status()] - User Account Control settings");
+            sb.AppendLine("- [TOOL:bitlocker_status()] - BitLocker encryption status");
+            sb.AppendLine("- [TOOL:password_policy()] - Password policy settings");
+            sb.AppendLine("- [TOOL:failed_logins(count)] - Recent failed login attempts");
+            sb.AppendLine("- [TOOL:unsigned_drivers()] - Find unsigned drivers (security risk)");
+            sb.AppendLine("- [TOOL:suspicious_processes()] - Check for suspicious processes");
+            sb.AppendLine("- [TOOL:auto_run_check()] - Check auto-run/startup entries");
+            sb.AppendLine("- [TOOL:smb_status()] - SMB file sharing status");
+            sb.AppendLine("- [TOOL:remote_desktop_status()] - Remote Desktop configuration");
+            sb.AppendLine("- [TOOL:windows_update_status()] - Windows Update status");
+            
+            sb.AppendLine();
+            sb.AppendLine("NETWORK TROUBLESHOOTING TOOLS (IT Support):");
+            sb.AppendLine("- [TOOL:diagnose_network()] - Full network diagnostic report");
+            sb.AppendLine("- [TOOL:check_internet()] - Test internet connectivity step by step");
+            sb.AppendLine("- [TOOL:check_dns()] - Test DNS resolution");
+            sb.AppendLine("- [TOOL:check_gateway()] - Test gateway connectivity");
+            sb.AppendLine("- [TOOL:check_dhcp()] - Check DHCP status");
+            sb.AppendLine("- [TOOL:network_reset_guide()] - Get network reset instructions");
+            sb.AppendLine("- [TOOL:adapter_diagnostics()] - Detailed adapter diagnostics");
+            sb.AppendLine("- [TOOL:connection_issues()] - Diagnose why internet isn't working");
+        }
+        else
+        {
+            // Terminal Access is disabled - tell AI to inform user
+            sb.AppendLine();
+            sb.AppendLine("IMPORTANT: Advanced system tools (security scanning, network diagnostics, process info) are DISABLED.");
+            sb.AppendLine("If user asks for security scan, network troubleshooting, or system diagnostics, tell them:");
+            sb.AppendLine("'To use security scanning and system diagnostic tools, please enable Terminal Access in Settings → Application Features → Terminal Access.'");
+            sb.AppendLine("Without Terminal Access enabled, I can only provide general guidance but cannot run actual scans on your computer.");
         }
         
         sb.AppendLine();
         sb.AppendLine("TOOLS YOU DO NOT HAVE (never pretend you can do these):");
-        sb.AppendLine("- NO traceroute or hop counting");
-        sb.AppendLine("- NO DNS lookup for external IP addresses");
         sb.AppendLine("- NO internet speed test");
         sb.AppendLine("- NO website content fetching");
-        sb.AppendLine("- NO external API calls");
+        sb.AppendLine("- NO external API calls (except public IP)");
+        sb.AppendLine("- NO arbitrary command execution (only whitelisted commands)");
+        sb.AppendLine("- NO file modification or deletion");
         
         sb.AppendLine();
         sb.AppendLine("EXAMPLES:");
         sb.AppendLine("- 'what time is it?' -> The current time is [TOOL:get_time()]");
-        sb.AppendLine("- 'calculate 25*4' -> 25 x 4 = [TOOL:calculate(25*4)]");
-        sb.AppendLine("- 'ping google.com' -> [TOOL:ping(google.com)]");
-        sb.AppendLine("- 'what is my IP?' -> Your local IP is [TOOL:get_ip()]");
-        sb.AppendLine("- 'what is google's IP?' -> I cannot look up external IP addresses. I can only get YOUR local IP.");
-        sb.AppendLine("- 'how many hops to google?' -> I don't have traceroute capability. I can only ping hosts.");
-        
-        sb.AppendLine();
+        if (settings?.EnableTerminalAccess ?? false)
+        {
+            sb.AppendLine("- 'is my computer secure?' -> [TOOL:security_scan()]");
+            sb.AppendLine("- 'check Windows Defender' -> [TOOL:defender_status()]");
+            sb.AppendLine("- 'why can't I access the internet?' -> [TOOL:connection_issues()]");
+            sb.AppendLine("- 'diagnose my network' -> [TOOL:diagnose_network()]");
+            sb.AppendLine("- 'check DNS' -> [TOOL:check_dns()]");
+            sb.AppendLine("- 'how do I reset my network?' -> [TOOL:network_reset_guide()]");
+            sb.AppendLine("- 'are there failed login attempts?' -> [TOOL:failed_logins()]");
+            sb.AppendLine("- 'check firewall status' -> [TOOL:firewall_status()]");
+            sb.AppendLine("- 'is remote desktop enabled?' -> [TOOL:remote_desktop_status()]");
+            
+            sb.AppendLine();
+            sb.AppendLine("CRITICAL: When user reports connection issues, use connection_issues() or diagnose_network() to help troubleshoot.");
+            sb.AppendLine("CRITICAL: When user asks about security, use security_scan() for a comprehensive report.");
+        }
+        else
+        {
+            sb.AppendLine("- 'is my computer secure?' -> Tell user to enable Terminal Access in Settings to run security scans");
+            sb.AppendLine("- 'why can't I access internet?' -> Tell user to enable Terminal Access for network diagnostics, or provide general troubleshooting steps");
+        }
         sb.AppendLine("CRITICAL: If you don't have a tool for something, SAY SO. Never make up data.");
         
         
         return sb.ToString();
     }
+
 
     /// <summary>
     /// Internal knowledge base about ChiefPilot - protected information
@@ -547,6 +641,7 @@ CRITICAL RULES - FOLLOW THESE STRICTLY:
             return false;
         }
     }
+
 
     public void Dispose()
     {

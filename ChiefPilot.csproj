@@ -123,12 +123,26 @@
     <Content Remove="Assets\.gitkeep" />
   </ItemGroup>
   
+  
   <ItemGroup>
-    <Content Include="bin\Publish\ChiefPilot-Portable\README.txt" />
+    <Content Remove="bin\Publish\ChiefPilot-Portable\README.txt" />
   </ItemGroup>
   
   <ItemGroup>
     <None Include=".github\copilot-instructions.md" />
+  </ItemGroup>
+  
+  <!-- Logo Assets for Dark/Light Theme -->
+  <ItemGroup>
+    <Content Include="Assets\logo-dark.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\logo-light.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\chiefpilot.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   
   <!-- ═══════════════════════════════════════════════════════════════ -->
@@ -142,6 +156,7 @@
     </PropertyGroup>
     
     <Message Importance="high" Text="[ChiefPilot] Checking for OpenMP runtime DLL..." />
+    
     
     <!-- Copy from LLVM if available -->
     <Copy SourceFiles="$(LLVMPath)" DestinationFolder="Engine" Condition="Exists('$(LLVMPath)')" SkipUnchangedFiles="true">
